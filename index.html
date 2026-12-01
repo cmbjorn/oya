@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>59°44′N 10°34′Ø</title>
+<style>
+:root {
+  --sea: #060a0f;
+  --deep: #0b1722;
+  --ink: #d9ebe6;
+  --muted: #6d8686;
+  --glow: #7fe0cf;
+  --err: #f0a08c;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow-x: hidden;
+  background: radial-gradient(120% 90% at 30% 45%, var(--deep) 0%, var(--sea) 62%) fixed var(--sea);
+  color: var(--ink); font: 16px/1.5 var(--serif);
+}
+/* tåke som driver sakte over sjøen */
+body::before, body::after {
+  content: ""; position: fixed; inset: -20%; pointer-events: none;
+  background:
+    radial-gradient(38% 26% at 22% 30%, rgba(127, 224, 207, .07), transparent 70%),
+    radial-gradient(34% 30% at 72% 68%, rgba(96, 140, 190, .08), transparent 70%);
+  animation: driv 46s ease-in-out infinite alternate;
+}
+body::after { animation-duration: 71s; animation-direction: alternate-reverse; transform: scaleX(-1); opacity: .8; }
+@keyframes driv { from { translate: -4% -2%; } to { translate: 5% 3%; } }
+
+main {
+  position: relative; z-index: 1; min-height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center;
+  max-width: 1040px; margin: 0 auto; padding: 32px 28px;
+}
+.kart { display: grid; justify-items: center; gap: 18px; }
+.kart svg { height: min(76vh, 640px); width: auto; max-width: 100%; overflow: visible; }
+.pos { font: 11px/1 var(--mono); letter-spacing: .34em; color: var(--muted); white-space: nowrap; }
+
+.ekko { fill: none; stroke: var(--glow); vector-effect: non-scaling-stroke; stroke-width: 1; stroke-dasharray: 2 9; animation: sig 60s linear infinite; }
+.ekko.b { stroke-dasharray: 1 13; animation-duration: 90s; animation-direction: reverse; }
+.ekko.c { stroke-dasharray: 1 19; animation-duration: 130s; }
+@keyframes sig { to { stroke-dashoffset: -440; } }
+.skygge { fill: none; stroke: var(--glow); stroke-width: 5; opacity: .32; filter: url(#dis); }
+.land { fill: url(#indre); stroke: var(--ink); stroke-width: 1.15; stroke-linejoin: round; opacity: .9; }
+.spor { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-dasharray: 46 954; filter: url(#dis2); animation: rundt 26s linear infinite; }
+@keyframes rundt { to { stroke-dashoffset: -1000; } }
+.lys { fill: var(--glow); }
+.ring { fill: none; stroke: var(--glow); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: puls 5.2s ease-out infinite; }
+.ring.to { animation-delay: 2.6s; }
+@keyframes puls { from { scale: 1; opacity: .75; } to { scale: 15; opacity: 0; } }
+
+form { width: min(100%, 320px); justify-self: center; display: grid; gap: 22px; }
+.frase { margin: 0 0 6px; font-style: italic; font-size: 19px; color: var(--ink); opacity: .82; letter-spacing: .01em; }
+label { display: grid; gap: 6px; font: 10.5px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+input {
+  appearance: none; width: 100%; background: transparent; color: var(--ink);
+  border: 0; border-bottom: 1px solid rgba(217, 235, 230, .28); border-radius: 0;
+  padding: 8px 0 9px; font: 18px/1.3 var(--serif); letter-spacing: .02em; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus { border-bottom-color: var(--glow); box-shadow: 0 1px 0 0 var(--glow); }
+input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+button {
+  justify-self: start; margin-top: 4px; padding: 11px 22px; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1px solid rgba(127, 224, 207, .55); border-radius: 999px;
+  font: 11.5px/1 var(--mono); letter-spacing: .28em; text-transform: uppercase;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+button:hover, button:focus-visible { background: var(--glow); color: var(--sea); box-shadow: 0 0 28px rgba(127, 224, 207, .35); outline: none; }
+button[disabled] { opacity: .55; cursor: progress; }
+.melding { min-height: 1.4em; margin: -6px 0 0; font: 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--err); }
+form.feil { animation: rist .35s; }
+@keyframes rist { 25% { translate: -6px; } 50% { translate: 5px; } 75% { translate: -3px; } }
+footer { position: fixed; z-index: 1; right: 14px; bottom: 10px; font: 10px/1 var(--mono); color: var(--muted); opacity: .6; }
+footer a { color: inherit; }
+body.venter main { opacity: 0; }
+
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; gap: 26px; padding: 26px 24px 54px; align-content: center; }
+  .kart svg { height: min(46vh, 420px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .ekko, .spor, .ring, form.feil { animation: none; }
+  .spor, .ring { display: none; }
+}
+</style>
+</head>
+<body class="venter">
+<main>
+  <div class="kart" aria-hidden="true">
+    <svg viewBox="-130 -235 260 470" role="img">
+      <defs>
+        <path id="oy" pathLength="1000" d="M-53.7,-88.2 -52.0,-85.6 -53.1,-81.9 -51.5,-77.3 -52.3,-72.7 -51.2,-65.2 -51.6,-57.6 -49.1,-55.5 -48.9,-48.9 -47.1,-37.9 -46.5,-27.5 -43.8,-17.4 -40.9,-7.0 -38.5,2.3 -35.6,13.6 -35.3,20.3 -36.4,25.2 -34.1,34.6 -34.4,42.9 -36.1,48.9 -38.2,54.6 -36.6,62.0 -36.8,65.6 -33.3,75.0 -36.4,74.4 -38.8,78.8 -36.6,92.0 -35.7,99.8 -37.5,102.3 -35.6,103.9 -35.2,116.1 -32.5,123.7 -29.2,128.6 -25.3,132.1 -27.0,138.8 -23.1,139.3 -23.7,142.5 -19.9,147.3 -18.5,152.9 -17.9,157.4 -13.7,161.8 -14.4,163.5 -10.6,167.6 -11.5,170.2 -9.7,176.1 -6.4,181.5 -2.6,184.7 -2.8,187.8 1.9,193.4 7.3,200.0 10.8,196.6 13.7,190.6 17.3,183.6 19.6,178.9 20.2,172.3 22.0,165.4 23.4,158.9 25.4,152.6 24.9,148.0 25.3,140.5 23.5,139.0 25.5,135.2 26.2,123.9 25.2,118.0 24.9,114.6 25.7,111.7 23.2,104.0 20.2,100.6 20.8,89.3 16.7,86.5 12.2,77.5 8.6,74.3 2.5,71.6 0.2,67.3 -1.4,62.8 1.6,58.0 0.1,52.8 0.7,47.6 0.7,46.6 -1.1,42.0 -0.2,36.6 2.3,29.5 7.1,24.6 13.3,18.8 20.5,11.5 25.3,8.5 24.8,4.4 25.1,-6.5 28.9,-21.9 31.0,-35.3 41.0,-56.6 46.3,-62.4 41.2,-71.2 44.7,-71.7 46.6,-81.4 46.8,-90.6 41.1,-92.1 38.7,-99.0 39.5,-106.3 44.9,-117.8 47.6,-119.0 49.6,-125.8 51.3,-133.8 53.7,-142.4 52.7,-163.4 46.3,-171.3 42.6,-169.5 39.5,-167.6 38.0,-168.2 38.2,-173.9 34.3,-171.4 31.3,-170.8 31.5,-175.1 30.5,-178.4 28.9,-178.2 27.3,-173.1 23.8,-169.4 21.3,-170.6 19.7,-174.2 15.9,-169.4 13.5,-165.9 10.6,-163.8 4.0,-164.8 0.4,-167.6 0.9,-172.9 3.1,-177.1 10.0,-181.0 18.7,-182.9 20.0,-196.1 11.0,-200.0 -1.3,-194.2 -7.5,-186.8 -9.3,-178.8 -19.2,-175.3 -25.3,-166.8 -27.6,-161.7 -28.0,-160.5 -30.2,-155.6 -35.6,-147.5 -37.1,-141.9 -41.0,-136.7 -45.0,-125.0 -50.1,-118.1 -52.7,-106.5 -52.4,-94.9Z"/>
+        <filter id="dis" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+        <filter id="dis2" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="0.7"/></filter>
+        <radialGradient id="indre" cx="50%" cy="45%" r="60%">
+          <stop offset="0" stop-color="#7fe0cf" stop-opacity=".10"/>
+          <stop offset="1" stop-color="#7fe0cf" stop-opacity=".02"/>
+        </radialGradient>
+      </defs>
+      <g transform="translate(-3.3 -25.3)">
+        <use href="#oy" class="ekko c" opacity=".16" transform="scale(1.62 1.2) translate(--3.3 --25.3)"/>
+        <use href="#oy" class="ekko b" opacity=".26" transform="scale(1.4 1.13) translate(--3.3 --25.3)"/>
+        <use href="#oy" class="ekko" opacity=".42" transform="scale(1.2 1.065) translate(--3.3 --25.3)"/>
+      </g>
+      <use href="#oy" class="skygge"/>
+      <use href="#oy" class="land"/>
+      <use href="#oy" class="spor"/>
+      <circle class="ring" cx="42.6" cy="-81.4" r="1.6"/>
+      <circle class="ring to" cx="42.6" cy="-81.4" r="1.6"/>
+      <circle class="lys" cx="42.6" cy="-81.4" r="1.6"/>
+    </svg>
+    <div class="pos">59°44′N&nbsp;&nbsp;10°34′Ø</div>
+  </div>
+
+  <form id="skjema" autocomplete="on" novalidate>
+    <p class="frase">Bare for dem som kjenner veien over.</p>
+    <label>Brukernavn
+      <input id="bruker" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    </label>
+    <label>Passord
+      <input id="passord" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button id="knapp" type="submit">Gå i land</button>
+    <p class="melding" id="melding" role="alert"></p>
+  </form>
+</main>
+<footer>Omriss © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>-bidragsytere</footer>
+
+<script>
+/* Innholdet ligger kryptert (AES-256-GCM) i kalender.enc.json. Nøkkelen utledes i nettleseren
+   fra brukernavn og passord med PBKDF2 – verken passord eller nøkkel finnes i koden. */
+(() => {
+  const LAGRET = 'oy.nokkel';
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const tilB64 = u => btoa(String.fromCharCode(...u));
+  let pakke;
+  const hentPakke = async () => pakke ??= await (await fetch('kalender.enc.json', { cache: 'no-store' })).json();
+
+  async function utledNokkel(bruker, passord) {
+    const p = await hentPakke();
+    const hemmelig = new TextEncoder().encode(bruker.trim().toLowerCase().normalize('NFC') + '\n' + passord.normalize('NFC'));
+    const materiale = await crypto.subtle.importKey('raw', hemmelig, 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: b64(p.salt), iterations: p.iter }, materiale, 256));
+  }
+
+  async function dekrypter(raa) {
+    const p = await hentPakke();
+    const nokkel = await crypto.subtle.importKey('raw', raa, 'AES-GCM', false, ['decrypt']);
+    const klartekst = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(p.iv) }, nokkel, b64(p.ct));
+    return new TextDecoder().decode(klartekst);
+  }
+
+  function vis(html) {
+    document.open();
+    document.write(html);
+    document.close();
+  }
+
+  const skjema = document.getElementById('skjema');
+  const melding = document.getElementById('melding');
+  const knapp = document.getElementById('knapp');
+
+  skjema.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    melding.textContent = '';
+    knapp.disabled = true;
+    try {
+      const raa = await utledNokkel(document.getElementById('bruker').value, document.getElementById('passord').value);
+      let html;
+      try {
+        html = await dekrypter(raa);
+      } catch {
+        melding.textContent = 'Feil brukernavn eller passord.';
+        skjema.classList.remove('feil'); void skjema.offsetWidth; skjema.classList.add('feil');
+        document.getElementById('passord').select();
+        return;
+      }
+      try { localStorage.setItem(LAGRET, tilB64(raa)); } catch {}
+      vis(html);
+    } catch {
+      melding.textContent = 'Fikk ikke hentet innholdet. Prøv igjen.';
+    } finally {
+      knapp.disabled = false;
+    }
+  });
+
+  (async () => {
+    let lagret = null;
+    try { lagret = localStorage.getItem(LAGRET); } catch {}
+    if (lagret) {
+      try { vis(await dekrypter(b64(lagret))); return; }
+      catch { try { localStorage.removeItem(LAGRET); } catch {} }
+    }
+    document.body.classList.remove('venter');
+    document.getElementById('bruker').focus();
+  })();
+})();
+</script>
+</body>
+</html>
