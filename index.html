@@ -2,7 +2,8 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a0f">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
@@ -85,7 +86,7 @@ footer a { color: inherit; }
 body.venter main { opacity: 0; }
 
 @media (max-width: 720px) {
-  main { grid-template-columns: 1fr; gap: 26px; padding: 26px 24px 54px; align-content: center; }
+  main { grid-template-columns: 1fr; gap: 26px; padding: max(26px, env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom)); align-content: center; }
   .kart svg { height: min(46vh, 420px); }
 }
 @media (prefers-reduced-motion: reduce) {

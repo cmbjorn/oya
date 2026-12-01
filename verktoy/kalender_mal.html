@@ -2,7 +2,9 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <title>Ledige hytter på Lågøya</title>
 <style>
 :root {
@@ -28,6 +30,7 @@
   --CW: 58px;  /* bredde per hytte */
   --LW: 276px; /* bredde på dato-kolonnen */
   --headH: 46px;
+  --n: 19;     /* antall hytter, settes av skriptet */
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -52,7 +55,7 @@
   }
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 0; }
+html { scroll-padding-top: 0; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--page);
@@ -89,6 +92,7 @@ label.chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .chip.null { color: var(--text-2); }
 .chip.null b { font-weight: 400; }
 
+.forkl-knapp { display: none; margin-top: 12px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 18px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--grid); }
@@ -146,9 +150,10 @@ section { scroll-margin-top: var(--headH); }
   padding: 1px 8px; border-radius: 999px; font-weight: 600;
 }
 .boat.off { color: var(--text-2); opacity: 0.8; }
+.boat.off .kort { display: none; }
 .hol { font-size: 10.5px; line-height: 1.15; max-height: 100%; color: var(--holiday-ink); overflow: hidden; white-space: normal; font-weight: 600; }
 .cells {
-  flex: none;
+  flex: none; position: relative;
   background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px);
   background-size: var(--CW) 100%;
 }
@@ -175,13 +180,16 @@ section { scroll-margin-top: var(--headH); }
 .empty { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); }
 
 /* ---------- liste ---------- */
-#liste { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; overflow: hidden; }
-table { border-collapse: collapse; width: 100%; min-width: 760px; }
-th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th { font-size: 12px; color: var(--text-2); font-weight: 600; background: var(--surface); position: sticky; top: 0; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-tr.mrow td { background: var(--month); font-weight: 700; text-transform: capitalize; }
-td .boat.off { font-size: 12px; }
+#liste { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; overflow: hidden; min-width: 900px; }
+.lh, .lr {
+  display: grid; gap: 0 14px; align-items: center; padding: 7px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap;
+  grid-template-columns: minmax(170px, 1.7fr) minmax(110px, 1fr) 60px minmax(110px, 1.2fr) 60px 60px 110px 110px 120px;
+}
+.lh { font-size: 12px; color: var(--text-2); font-weight: 600; }
+.lm { padding: 7px 12px; background: var(--month); font-weight: 700; text-transform: capitalize; border-bottom: 1px solid var(--grid); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.lr .m { display: none; }
+.lr .boat.off { font-size: 12px; }
 .tag { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--weekend); font-weight: 600; }
 .go {
   display: inline-block; padding: 4px 12px; border-radius: 7px; background: var(--accent); color: var(--surface);
@@ -205,6 +213,78 @@ td .boat.off { font-size: 12px; }
 .pop li { display: flex; gap: 8px; align-items: center; }
 .pop .go { display: block; text-align: center; padding: 9px 12px; font-size: 14.5px; }
 .pop .note { margin: 8px 0 0; font-size: 11.5px; }
+
+/* ---------- telefon: hele kalenderen i skjermbredden ---------- */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+  :root {
+    --LW: 92px; --H: 30px; --headH: 84px;
+    --CW: calc((100vw - 19px - var(--LW) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / var(--n));
+  }
+  body { -webkit-tap-highlight-color: transparent; }
+  .top {
+    padding: max(14px, env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px));
+  }
+  h1 { font-size: 19px; }
+  .sub { font-size: 13px; }
+  .controls { gap: 10px 14px; margin-top: 12px; }
+  .spacer { display: none; }
+  .seg button { padding: 8px 13px; }
+  select { font-size: 16px; padding: 6px 8px; } /* 16px hindrer at iOS zoomer inn */
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 12px -12px 0; padding: 0 12px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 6px 12px; }
+  .forkl-knapp { display: inline-block; }
+  .legend { display: none; }
+  .legend.vis { display: flex; }
+
+  main {
+    width: auto; min-width: 0;
+    padding: 0 calc(8px + env(safe-area-inset-right, 0px)) calc(70px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+  }
+  .grid, .head { border-radius: 8px; }
+  .head { border-radius: 8px 8px 0 0; }
+  .corner { padding: 0; }
+  .corner span { display: none; }
+  .cab {
+    display: block; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left;
+    padding: 5px 0; line-height: calc(var(--CW) - 1px);
+  }
+  .cab b { font-size: 10.5px; letter-spacing: 0; font-weight: 600; }
+  .cab small { display: none; }
+  .month { height: 28px; }
+  .month b { font-size: 14px; }
+  .month span { font-size: 12px; margin-left: 8px; }
+  .info { grid-template-columns: 30px 22px 1fr; align-content: center; padding: 0 2px 0 6px; font-size: 12.5px; line-height: 1.25; }
+  .info > span:empty, .dt .mm { display: none; }
+  .info > .hol { grid-column: 1 / -1; max-height: none; font-size: 8.5px; line-height: 1; white-space: nowrap; text-overflow: ellipsis; }
+  .info .boat.on { padding: 0 6px; font-size: 10px; }
+  .info .boat.off .lang { display: none; }
+  .info .boat.off .kort { display: inline; padding-left: 9px; }
+  .bar { font-size: 0; padding: 0; border-radius: 3px; }
+
+  #liste { min-width: 0; }
+  .lh { display: none; }
+  .lr { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 11px 12px; white-space: normal; }
+  .lr .d { display: none; }
+  .lr .m { display: block; grid-column: 1; }
+  .lr .l-go { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .m-hytte, .m-baat { font-size: 13px; color: var(--text-2); }
+  .m-hytte b { color: var(--text); }
+  .m-baat .boat { margin-right: 2px; }
+  .l-go .go { padding: 9px 14px; }
+
+  /* valg av datoer som ark fra bunnen */
+  .pop {
+    position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; z-index: 70;
+    border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, .35);
+  }
+  .pop h2 { font-size: 18px; }
+  .pop select { font-size: 16px; padding: 9px 8px; }
+  .pop ul { font-size: 14px; gap: 6px; }
+  .pop .go { padding: 13px 12px; font-size: 16px; }
+  .pop .x { font-size: 26px; padding: 8px 12px; }
+}
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -241,6 +321,7 @@ td .boat.off { font-size: 12px; }
 
   <div class="chips" id="maaneder" aria-label="Hopp til måned"></div>
 
+  <button class="chip forkl-knapp" id="forklaring-knapp" aria-expanded="false" aria-controls="forklaring">Forklaring</button>
   <div class="legend" id="forklaring">
     <span><i class="sw k1"></i>1 natt ledig</span>
     <span><i class="sw k2"></i>2 netter</span>
@@ -291,7 +372,7 @@ const bookingUrl = (slug, a, b) =>
   `${DATA.nettsted}/hytte/${slug}?startDate=${D[a].d}&endDate=${D[b].d}`;
 const baatHtml = i => D[i].baat
   ? '<b class="boat on">Båt</b>'
-  : '<span class="boat off">ingen båt</span>';
+  : '<span class="boat off"><span class="lang">ingen båt</span><span class="kort" aria-hidden="true">–</span></span>';
 
 /* ---------- ledige perioder: sammenhengende ledige netter per hytte ---------- */
 const PERIODER = [];
@@ -327,6 +408,7 @@ const rader = [];
 const mndSeksjoner = new Map();
 
 function byggKalender() {
+  document.documentElement.style.setProperty('--n', HYTTER.length);
   const head = el('div', 'head');
   head.append(el('div', 'corner', '<span>Dag</span><span>Dato</span><span>Rutebåt</span><span>Fridag</span>'));
   HYTTER.forEach(h => {
@@ -352,7 +434,7 @@ function byggKalender() {
     const helg = d.ud === 0 || d.ud === 6;
     const rad = el('div', 'day' + (d.fri ? ' ho' : helg ? ' we' : ''));
     rad.append(el('div', 'info',
-      `<span class="wd">${UKEDAG[d.ud]}</span><span class="dt">${d.dag}. ${MND_KORT[d.mnd]}</span>` +
+      `<span class="wd">${UKEDAG[d.ud]}</span><span class="dt">${d.dag}.<span class="mm"> ${MND_KORT[d.mnd]}</span></span>` +
       baatHtml(i) +
       (d.fri ? `<span class="hol" title="${esc(d.fri)}">${esc(d.fri)}</span>` : '<span></span>')));
     const celler = el('div', 'cells');
@@ -384,15 +466,16 @@ function byggKalender() {
 
 function plasser() {
   if (!rader.length) return;
-  const cs = getComputedStyle(document.documentElement);
-  const H = parseFloat(cs.getPropertyValue('--H'));
-  const CW = parseFloat(cs.getPropertyValue('--CW'));
+  const H = rader[0].offsetHeight;
+  const CW = rader[0].lastElementChild.getBoundingClientRect().width / HYTTER.length;
+  if (!CW) return; // kalenderen er skjult
+  const inn = CW < 30 ? 1.5 : 5;
   const y = i => rader[i].offsetTop + H / 2;
   PERIODER.forEach(p => {
     const topp = y(p.s) + 1;
     Object.assign(p.el.style, {
       top: topp + 'px', height: (y(p.s + p.n) - 1 - topp) + 'px',
-      left: (p.c * CW + 5) + 'px', width: (CW - 9) + 'px',
+      left: (p.c * CW + inn) + 'px', width: (CW - 2 * inn + 1) + 'px',
     });
     p.el.classList.toggle('ned', rader[p.s + 1].offsetTop - rader[p.s].offsetTop > H + 2);
   });
@@ -409,24 +492,32 @@ function byggListe(synlige) {
     liste.innerHTML = '<p style="padding:14px;margin:0;color:var(--text-2)">Ingen ledige perioder passer filteret.</p>';
     return;
   }
-  let html = '<table><thead><tr><th>Ankomst</th><th>Avreise</th><th class="num">Netter</th><th>Hytte</th>' +
-    '<th class="num">Senger</th><th>Helg</th><th>Båt ankomst</th><th>Båt avreise</th><th></th></tr></thead><tbody>';
+  // Hver rad har både kolonner for bred skjerm (.d) og en stablet utgave for telefon (.m).
+  let html = '<div class="lh"><span>Ankomst</span><span>Avreise</span><span class="num">Netter</span><span>Hytte</span>' +
+    '<span class="num">Senger</span><span>Helg</span><span>Båt ankomst</span><span>Båt avreise</span><span></span></div>';
   let forrige = '';
   synlige.forEach(p => {
     const slutt = p.s + p.n;
     if (mndNokkel(p.s) !== forrige) {
       forrige = mndNokkel(p.s);
-      html += `<tr class="mrow"><td colspan="9">${MND[D[p.s].mnd]} ${D[p.s].aar}</td></tr>`;
+      html += `<div class="lm">${MND[D[p.s].mnd]} ${D[p.s].aar}</div>`;
     }
     const knapp = p.n <= MAKS_NETTER
       ? `<a class="go" target="_blank" rel="noopener" href="${bookingUrl(p.h.slug, p.s, slutt)}">Book ↗</a>`
       : `<button class="go alt" data-p="${PERIODER.indexOf(p)}">Velg datoer</button>`;
-    html += `<tr><td>${datoTekst(p.s)}${D[p.s].fri ? ` · ${esc(D[p.s].fri)}` : ''}</td><td>${datoTekst(slutt)}</td>` +
-      `<td class="num">${p.n}</td><td><b>${esc(p.h.navn)}</b></td><td class="num">${p.h.senger ?? ''}</td>` +
-      `<td>${p.helg ? '<span class="tag">helg</span>' : ''}</td><td>${baatHtml(p.s)}</td><td>${baatHtml(slutt)}</td>` +
-      `<td>${knapp}</td></tr>`;
+    const fri = D[p.s].fri ? ` · ${esc(D[p.s].fri)}` : '';
+    const helg = p.helg ? '<span class="tag">helg</span>' : '';
+    html += '<div class="lr">' +
+      `<span class="d">${datoTekst(p.s)}${fri}</span><span class="d">${datoTekst(slutt)}</span>` +
+      `<span class="d num">${p.n}</span><span class="d"><b>${esc(p.h.navn)}</b></span>` +
+      `<span class="d num">${p.h.senger ?? ''}</span><span class="d">${helg}</span>` +
+      `<span class="d">${baatHtml(p.s)}</span><span class="d">${baatHtml(slutt)}</span>` +
+      `<span class="m"><b>${datoTekst(p.s)} → ${datoTekst(slutt)}</b>${fri}</span>` +
+      `<span class="m m-hytte"><b>${esc(p.h.navn)}</b> · ${p.h.senger ? p.h.senger + ' senger · ' : ''}${netterTekst(p.n)} ${helg}</span>` +
+      `<span class="m m-baat">${baatHtml(p.s)} ankomst &nbsp;·&nbsp; ${baatHtml(slutt)} avreise</span>` +
+      `<span class="l-go">${knapp}</span></div>`;
   });
-  liste.innerHTML = html + '</tbody></table>';
+  liste.innerHTML = html;
   liste.querySelectorAll('button[data-p]').forEach(b =>
     b.addEventListener('click', ev => { const p = PERIODER[+b.dataset.p]; aapnePop(p, p.s, b, ev); }));
 }
@@ -547,7 +638,7 @@ function aapnePop(p, natt, anker, ev) {
 }
 
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') lukkPop(); });
-document.addEventListener('mousedown', ev => {
+document.addEventListener('pointerdown', ev => {
   if (!pop.hidden && !pop.contains(ev.target) && !(aapenFor && aapenFor.contains(ev.target))) lukkPop();
 });
 
@@ -561,6 +652,10 @@ $('f-netter').querySelectorAll('button').forEach(b => b.addEventListener('click'
 $('f-senger').addEventListener('change', ev => { filter.senger = +ev.target.value; oppdater(); });
 $('f-helg').addEventListener('change', ev => { filter.helg = ev.target.checked; oppdater(); });
 $('visning').querySelectorAll('button').forEach(b => b.addEventListener('click', () => settVisning(b.dataset.v)));
+$('forklaring-knapp').addEventListener('click', ev => {
+  const vis = $('forklaring').classList.toggle('vis');
+  ev.currentTarget.setAttribute('aria-expanded', vis);
+});
 oppdater();
 plasser();
 addEventListener('resize', plasser);
