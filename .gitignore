@@ -1,0 +1,5 @@
+# Ukryptert innhold skal aldri inn i det offentlige repoet.
+kalender.html
+data/
+__pycache__/
+.DS_Store

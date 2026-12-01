@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledige hytter på Lågøya</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text: #191919;
+  --text-2: #666666;
+  --grid: #e7e7e7;
+  --line: #c2c2c2;
+  --weekend: #eef1f5;
+  --holiday: #fdecec;
+  --holiday-ink: #b3262a;
+  --month: #dfe6ee;
+  --accent: #1b64be;
+  --n1: #84b9f3; --n1-ink: #0b0b0b;
+  --n2: #338ced; --n2-ink: #0b0b0b;
+  --n3: #1b64be; --n3-ink: #ffffff;
+  --n4: #0e3d7e; --n4-ink: #ffffff;
+  --boat: #bfeee4; --boat-ink: #064d3f;
+  --warn-bg: #fff3d6; --warn-ink: #6b4a00;
+  --H: 28px;   /* høyde per dag */
+  --CW: 58px;  /* bredde per hytte */
+  --LW: 276px; /* bredde på dato-kolonnen */
+  --headH: 46px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #303030;
+    --line: #474747;
+    --weekend: #23272e;
+    --holiday: #3a2021;
+    --holiday-ink: #f08a8b;
+    --month: #2a323d;
+    --accent: #6aabf1;
+    --n1: #1757ac; --n1-ink: #ffffff;
+    --n2: #257de0; --n2-ink: #ffffff;
+    --n3: #6aabf1; --n3-ink: #0b0b0b;
+    --n4: #b6d5f8; --n4-ink: #0b0b0b;
+    --boat: #0d4a3f; --boat-ink: #bfeee4;
+    --warn-bg: #3d3110; --warn-ink: #f3d68a;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 0; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button, select { font: inherit; color: inherit; }
+
+/* ---------- topp ---------- */
+.top { position: sticky; left: 0; width: 100vw; max-width: 100%; padding: 20px 20px 12px; }
+h1 { margin: 0 0 2px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--text-2); }
+.warn {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  background: var(--warn-bg); color: var(--warn-ink); font-size: 12.5px;
+}
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 14px; }
+.ctl { display: flex; align-items: center; gap: 8px; }
+.ctl > span { color: var(--text-2); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 5px 11px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); font-weight: 600; }
+select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+label.chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.spacer { flex: 1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 3px 11px; cursor: pointer; text-transform: capitalize;
+}
+.chip b { font-weight: 650; margin-left: 4px; }
+.chip.null { color: var(--text-2); }
+.chip.null b { font-weight: 400; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--grid); }
+.sw.k1 { background: var(--n1); } .sw.k2 { background: var(--n2); }
+.sw.k3 { background: var(--n3); } .sw.k4 { background: var(--n4); }
+.sw.we { background: var(--weekend); } .sw.ho { background: var(--holiday); }
+.sw.un { background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px); }
+.sw.no { background: var(--surface); }
+
+/* ---------- kalender ---------- */
+main { padding: 0 20px 60px; width: max-content; min-width: 100%; }
+.grid { position: relative; width: max-content; background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; }
+.head {
+  position: sticky; top: 0; z-index: 30; display: flex; height: var(--headH);
+  background: var(--surface); border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0;
+}
+.corner {
+  position: sticky; left: 0; z-index: 31; width: var(--LW); flex: none; background: var(--surface);
+  display: grid; grid-template-columns: 34px 58px 62px 1fr; align-items: end;
+  padding: 0 6px 6px 10px; font-size: 11px; color: var(--text-2); border-radius: 10px 0 0 0;
+}
+.cab {
+  width: var(--CW); flex: none; display: flex; flex-direction: column; justify-content: center;
+  text-align: center; border-left: 1px solid var(--grid); padding: 0 1px; line-height: 1.25;
+  color: inherit; text-decoration: none;
+}
+.cab:hover b { text-decoration: underline; }
+.cab b { font-size: 11px; font-weight: 650; white-space: nowrap; letter-spacing: -0.02em; }
+.cab small { font-size: 10.5px; color: var(--text-2); }
+
+.month {
+  position: sticky; top: var(--headH); z-index: 20; height: 30px; display: flex; align-items: center;
+  background: var(--month); border-bottom: 1px solid var(--line); scroll-margin-top: var(--headH);
+}
+.month > div { position: sticky; left: 0; padding-left: 10px; white-space: nowrap; }
+.month b { font-size: 15px; font-weight: 700; text-transform: capitalize; }
+.month span { margin-left: 10px; font-size: 12.5px; color: var(--text-2); }
+section { scroll-margin-top: var(--headH); }
+
+.day { display: flex; height: var(--H); border-bottom: 1px solid var(--grid); --row: var(--surface); background: var(--row); }
+.day.we { --row: var(--weekend); }
+.day.ho { --row: var(--holiday); }
+.info {
+  position: sticky; left: 0; z-index: 15; width: var(--LW); flex: none; background: var(--row);
+  display: grid; grid-template-columns: 34px 58px 62px 1fr; align-items: center;
+  padding: 0 6px 0 10px; border-right: 1px solid var(--line); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.wd { color: var(--text-2); }
+.day.we .wd, .day.we .dt { font-weight: 650; color: var(--text); }
+.day.ho .wd, .day.ho .dt { font-weight: 650; color: var(--holiday-ink); }
+.boat { font-size: 11px; }
+.boat.on {
+  justify-self: start; background: var(--boat); color: var(--boat-ink);
+  padding: 1px 8px; border-radius: 999px; font-weight: 600;
+}
+.boat.off { color: var(--text-2); opacity: 0.8; }
+.hol { font-size: 10.5px; line-height: 1.15; max-height: 100%; color: var(--holiday-ink); overflow: hidden; white-space: normal; font-weight: 600; }
+.cells {
+  flex: none;
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px);
+  background-size: var(--CW) 100%;
+}
+
+.bars { position: absolute; top: 0; left: var(--LW); z-index: 10; pointer-events: none; }
+.bar {
+  position: absolute; pointer-events: auto; cursor: pointer; border: 0; border-radius: 5px;
+  padding: 3px 0 0; font-size: 10.5px; font-weight: 650; line-height: 1.2; text-align: center;
+  display: flex; align-items: flex-start; justify-content: center; white-space: nowrap; overflow: hidden;
+  transition: opacity .12s;
+}
+.bar.k1 { background: var(--n1); color: var(--n1-ink); }
+.bar.k2 { background: var(--n2); color: var(--n2-ink); }
+.bar.k3 { background: var(--n3); color: var(--n3-ink); }
+.bar.k4 { background: var(--n4); color: var(--n4-ink); }
+.bar:hover, .bar:focus-visible, .bar.open { outline: 2px solid var(--text); outline-offset: 1px; }
+.bar.ned { align-items: flex-end; padding: 0 0 1px; } /* starter rett før en månedsoverskrift */
+.bar.dim { opacity: 0.18; }
+.unk {
+  position: absolute; left: 0; pointer-events: none;
+  background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 7px); opacity: 0.6;
+}
+
+.empty { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); }
+
+/* ---------- liste ---------- */
+#liste { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; overflow: hidden; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-size: 12px; color: var(--text-2); font-weight: 600; background: var(--surface); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.mrow td { background: var(--month); font-weight: 700; text-transform: capitalize; }
+td .boat.off { font-size: 12px; }
+.tag { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--weekend); font-weight: 600; }
+.go {
+  display: inline-block; padding: 4px 12px; border-radius: 7px; background: var(--accent); color: var(--surface);
+  text-decoration: none; font-weight: 600; border: 0; cursor: pointer;
+}
+.go:hover { filter: brightness(1.1); }
+.go.alt { background: none; color: var(--accent); border: 1px solid var(--accent); }
+
+/* ---------- valg av datoer ---------- */
+.pop {
+  position: absolute; z-index: 50; width: 300px; padding: 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.22);
+}
+.pop h2 { margin: 0 26px 2px 0; font-size: 16px; }
+.pop p { margin: 0 0 10px; color: var(--text-2); font-size: 13px; }
+.pop .x { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--text-2); padding: 4px 8px; }
+.pop .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.pop label { display: grid; gap: 3px; font-size: 12px; color: var(--text-2); }
+.pop select { width: 100%; color: var(--text); }
+.pop ul { margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; display: grid; gap: 4px; }
+.pop li { display: flex; gap: 8px; align-items: center; }
+.pop .go { display: block; text-align: center; padding: 9px 12px; font-size: 14.5px; }
+.pop .note { margin: 8px 0 0; font-size: 11.5px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Ledige hytter på Lågøya</h1>
+  <p class="sub" id="sammendrag"></p>
+
+  <div class="controls">
+    <div class="ctl"><span>Sammenhengende netter</span>
+      <div class="seg" id="f-netter">
+        <button data-v="1" aria-pressed="true">Alle</button>
+        <button data-v="2" aria-pressed="false">2+</button>
+        <button data-v="3" aria-pressed="false">3+</button>
+        <button data-v="5" aria-pressed="false">5+</button>
+      </div>
+    </div>
+    <div class="ctl"><span>Sengeplasser</span>
+      <select id="f-senger">
+        <option value="0">Alle</option>
+        <option value="6">6 eller flere</option>
+        <option value="8">8 eller flere</option>
+        <option value="10">10 eller flere</option>
+      </select>
+    </div>
+    <label class="chk"><input type="checkbox" id="f-helg"> Bare perioder med helgenatt (fre/lør)</label>
+    <div class="spacer"></div>
+    <div class="seg" id="visning">
+      <button data-v="kalender" aria-pressed="true">Kalender</button>
+      <button data-v="liste" aria-pressed="false">Liste</button>
+    </div>
+  </div>
+
+  <div class="chips" id="maaneder" aria-label="Hopp til måned"></div>
+
+  <div class="legend" id="forklaring">
+    <span><i class="sw k1"></i>1 natt ledig</span>
+    <span><i class="sw k2"></i>2 netter</span>
+    <span><i class="sw k3"></i>3–4 netter</span>
+    <span><i class="sw k4"></i>5+ netter sammenhengende</span>
+    <span><i class="sw no"></i>opptatt / ikke bookbar</span>
+    <span><i class="sw we"></i>lørdag og søndag</span>
+    <span><i class="sw ho"></i>offentlig fridag</span>
+    <span><b class="boat on">Båt</b>rutebåten går (hovedregel – sjekk B21 på ruter.no)</span>
+    <span id="forklaring-ukjent" hidden><i class="sw un"></i>ikke hentet</span>
+    <span>Et felt går fra midt på ankomstdagen til midt på avreisedagen. Klikk for å booke.</span>
+  </div>
+  <div class="empty" id="tomt" hidden></div>
+</header>
+
+<main>
+  <div class="grid" id="kalender"></div>
+  <div id="liste" hidden></div>
+</main>
+
+<div class="pop" id="pop" hidden></div>
+
+<script>
+const DATA = __LAGOYA_DATA__;
+
+const UKEDAG = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'];
+const MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+const MND_KORT = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+const MAKS_NETTER = 7;
+
+const D = DATA.dager.map(x => {
+  const t = new Date(x.d + 'T00:00:00Z');
+  return { ...x, ud: t.getUTCDay(), dag: t.getUTCDate(), mnd: t.getUTCMonth(), aar: t.getUTCFullYear() };
+});
+const HYTTER = DATA.hytter;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const datoTekst = i => `${UKEDAG[D[i].ud]} ${D[i].dag}. ${MND_KORT[D[i].mnd]}`;
+const netterTekst = n => n === 1 ? '1 natt' : `${n} netter`;
+const mndNokkel = i => `${D[i].aar}-${D[i].mnd}`;
+const bookingUrl = (slug, a, b) =>
+  `${DATA.nettsted}/hytte/${slug}?startDate=${D[a].d}&endDate=${D[b].d}`;
+const baatHtml = i => D[i].baat
+  ? '<b class="boat on">Båt</b>'
+  : '<span class="boat off">ingen båt</span>';
+
+/* ---------- ledige perioder: sammenhengende ledige netter per hytte ---------- */
+const PERIODER = [];
+HYTTER.forEach((h, c) => {
+  let s = -1;
+  for (let i = 0; i < D.length; i++) {
+    const ledig = i < D.length - 1 && Array.isArray(D[i].ledig) && D[i].ledig.includes(h.slug);
+    if (ledig && s < 0) s = i;
+    if (!ledig && s >= 0) {
+      const n = i - s;
+      let helg = false;
+      for (let j = s; j < i; j++) if (D[j].ud === 5 || D[j].ud === 6) helg = true;
+      PERIODER.push({ c, h, s, n, helg, k: n >= 5 ? 4 : n >= 3 ? 3 : n });
+      s = -1;
+    }
+  }
+});
+PERIODER.sort((a, b) => a.s - b.s || a.c - b.c);
+
+const UKJENT = [];
+for (let i = 0, s = -1; i < D.length; i++) {
+  const u = i < D.length - 1 && D[i].ledig === null;
+  if (u && s < 0) s = i;
+  if (!u && s >= 0) { UKJENT.push({ s, n: i - s }); s = -1; }
+}
+
+const filter = { netter: 1, senger: 0, helg: false };
+const passer = p => p.n >= filter.netter && (p.h.senger ?? 0) >= filter.senger && (!filter.helg || p.helg);
+
+/* ---------- kalender ---------- */
+const kalender = $('kalender');
+const rader = [];
+const mndSeksjoner = new Map();
+
+function byggKalender() {
+  const head = el('div', 'head');
+  head.append(el('div', 'corner', '<span>Dag</span><span>Dato</span><span>Rutebåt</span><span>Fridag</span>'));
+  HYTTER.forEach(h => {
+    const a = el('a', 'cab', `<b>${esc(h.navn)}</b><small>${h.senger ? h.senger + ' senger' : ''}</small>`);
+    a.href = `${DATA.nettsted}/hytte/${h.slug}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = `Åpne ${h.navn} på lagoya.no`;
+    head.append(a);
+  });
+  kalender.append(head);
+
+  let seksjon = null;
+  D.forEach((d, i) => {
+    const nokkel = mndNokkel(i);
+    if (!mndSeksjoner.has(nokkel)) {
+      seksjon = el('section');
+      const m = el('div', 'month', `<div><b>${MND[d.mnd]} ${d.aar}</b><span></span></div>`);
+      seksjon.append(m);
+      kalender.append(seksjon);
+      mndSeksjoner.set(nokkel, { seksjon, teller: m.querySelector('span'), mnd: d.mnd, aar: d.aar });
+    }
+    const helg = d.ud === 0 || d.ud === 6;
+    const rad = el('div', 'day' + (d.fri ? ' ho' : helg ? ' we' : ''));
+    rad.append(el('div', 'info',
+      `<span class="wd">${UKEDAG[d.ud]}</span><span class="dt">${d.dag}. ${MND_KORT[d.mnd]}</span>` +
+      baatHtml(i) +
+      (d.fri ? `<span class="hol" title="${esc(d.fri)}">${esc(d.fri)}</span>` : '<span></span>')));
+    const celler = el('div', 'cells');
+    celler.style.width = `calc(var(--CW) * ${HYTTER.length})`;
+    rad.append(celler);
+    seksjon.append(rad);
+    rader.push(rad);
+  });
+
+  const lag = el('div', 'bars');
+  lag.id = 'felt';
+  kalender.append(lag);
+
+  UKJENT.forEach(u => { u.el = el('div', 'unk'); lag.append(u.el); });
+  PERIODER.forEach(p => {
+    const b = el('button', `bar k${p.k}`, netterTekst(p.n));
+    const tekst = `${p.h.navn}: ledig ${datoTekst(p.s)} – ${datoTekst(p.s + p.n)} (${netterTekst(p.n)})`;
+    b.title = tekst;
+    b.setAttribute('aria-label', tekst + '. Velg datoer og book.');
+    b.addEventListener('click', ev => {
+      const r = b.getBoundingClientRect();
+      const natt = p.s + Math.min(p.n - 1, Math.max(0, Math.floor((ev.clientY - r.top) / (r.height / p.n))));
+      aapnePop(p, ev.detail === 0 ? p.s : natt, b, ev);
+    });
+    p.el = b;
+    lag.append(b);
+  });
+}
+
+function plasser() {
+  if (!rader.length) return;
+  const cs = getComputedStyle(document.documentElement);
+  const H = parseFloat(cs.getPropertyValue('--H'));
+  const CW = parseFloat(cs.getPropertyValue('--CW'));
+  const y = i => rader[i].offsetTop + H / 2;
+  PERIODER.forEach(p => {
+    const topp = y(p.s) + 1;
+    Object.assign(p.el.style, {
+      top: topp + 'px', height: (y(p.s + p.n) - 1 - topp) + 'px',
+      left: (p.c * CW + 5) + 'px', width: (CW - 9) + 'px',
+    });
+    p.el.classList.toggle('ned', rader[p.s + 1].offsetTop - rader[p.s].offsetTop > H + 2);
+  });
+  UKJENT.forEach(u => {
+    const topp = y(u.s);
+    Object.assign(u.el.style, { top: topp + 'px', height: (y(u.s + u.n) - topp) + 'px', width: (HYTTER.length * CW) + 'px' });
+  });
+}
+
+/* ---------- liste ---------- */
+function byggListe(synlige) {
+  const liste = $('liste');
+  if (!synlige.length) {
+    liste.innerHTML = '<p style="padding:14px;margin:0;color:var(--text-2)">Ingen ledige perioder passer filteret.</p>';
+    return;
+  }
+  let html = '<table><thead><tr><th>Ankomst</th><th>Avreise</th><th class="num">Netter</th><th>Hytte</th>' +
+    '<th class="num">Senger</th><th>Helg</th><th>Båt ankomst</th><th>Båt avreise</th><th></th></tr></thead><tbody>';
+  let forrige = '';
+  synlige.forEach(p => {
+    const slutt = p.s + p.n;
+    if (mndNokkel(p.s) !== forrige) {
+      forrige = mndNokkel(p.s);
+      html += `<tr class="mrow"><td colspan="9">${MND[D[p.s].mnd]} ${D[p.s].aar}</td></tr>`;
+    }
+    const knapp = p.n <= MAKS_NETTER
+      ? `<a class="go" target="_blank" rel="noopener" href="${bookingUrl(p.h.slug, p.s, slutt)}">Book ↗</a>`
+      : `<button class="go alt" data-p="${PERIODER.indexOf(p)}">Velg datoer</button>`;
+    html += `<tr><td>${datoTekst(p.s)}${D[p.s].fri ? ` · ${esc(D[p.s].fri)}` : ''}</td><td>${datoTekst(slutt)}</td>` +
+      `<td class="num">${p.n}</td><td><b>${esc(p.h.navn)}</b></td><td class="num">${p.h.senger ?? ''}</td>` +
+      `<td>${p.helg ? '<span class="tag">helg</span>' : ''}</td><td>${baatHtml(p.s)}</td><td>${baatHtml(slutt)}</td>` +
+      `<td>${knapp}</td></tr>`;
+  });
+  liste.innerHTML = html + '</tbody></table>';
+  liste.querySelectorAll('button[data-p]').forEach(b =>
+    b.addEventListener('click', ev => { const p = PERIODER[+b.dataset.p]; aapnePop(p, p.s, b, ev); }));
+}
+
+/* ---------- filter, tellere og sammendrag ---------- */
+function oppdater() {
+  lukkPop();
+  const synlige = PERIODER.filter(passer);
+  PERIODER.forEach(p => p.el.classList.toggle('dim', !passer(p)));
+
+  const perMnd = new Map();
+  synlige.forEach(p => {
+    for (let j = p.s; j < p.s + p.n; j++) perMnd.set(mndNokkel(j), (perMnd.get(mndNokkel(j)) || 0) + 1);
+  });
+  const chips = $('maaneder');
+  chips.innerHTML = '';
+  mndSeksjoner.forEach((m, nokkel) => {
+    const n = perMnd.get(nokkel) || 0;
+    m.teller.textContent = n ? `${n} ledige hyttenetter` : 'ingen ledige netter';
+    const c = el('button', 'chip' + (n ? '' : ' null'), `${MND[m.mnd]}<b>${n}</b>`);
+    c.title = `Hopp til ${MND[m.mnd]} ${m.aar}`;
+    c.addEventListener('click', () => {
+      settVisning('kalender');
+      m.seksjon.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    chips.append(c);
+  });
+
+  const netter = synlige.reduce((s, p) => s + p.n, 0);
+  const hentet = new Date(DATA.hentet);
+  const alderTimer = (Date.now() - hentet) / 36e5;
+  const hentetTekst = `${hentet.getDate()}. ${MND_KORT[hentet.getMonth()]} ${hentet.getFullYear()} kl. ` +
+    `${String(hentet.getHours()).padStart(2, '0')}.${String(hentet.getMinutes()).padStart(2, '0')}`;
+  const ukjente = UKJENT.reduce((s, u) => s + u.n, 0);
+  $('sammendrag').innerHTML =
+    `<b>${synlige.length}</b> ledige perioder · <b>${netter}</b> hyttenetter · ` +
+    `${datoTekst(0)} – ${datoTekst(D.length - 1)} ${D[D.length - 1].aar} · hentet ${hentetTekst}` +
+    (alderTimer > 30 ? `<span class="warn">tallene er ${alderTimer < 48 ? Math.round(alderTimer) + ' timer' : Math.round(alderTimer / 24) + ' dager'} gamle</span>` : '') +
+    (ukjente ? `<span class="warn">${ukjente} netter ble ikke hentet</span>` : '');
+  $('forklaring-ukjent').hidden = !ukjente;
+
+  const tomt = $('tomt');
+  tomt.hidden = synlige.length > 0;
+  tomt.textContent = PERIODER.length
+    ? 'Ingen ledige perioder passer filteret.'
+    : 'Ingen ledige netter i perioden – alt er booket eller ikke åpnet for booking.';
+
+  byggListe(synlige);
+}
+
+function settVisning(v) {
+  $('kalender').hidden = v !== 'kalender';
+  $('liste').hidden = v !== 'liste';
+  $('visning').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  lukkPop();
+  if (v === 'kalender') plasser();
+}
+
+/* ---------- velg datoer og gå til booking ---------- */
+const pop = $('pop');
+let aapenFor = null;
+
+function lukkPop() {
+  pop.hidden = true;
+  if (aapenFor) aapenFor.classList.remove('open');
+  aapenFor = null;
+}
+
+function aapnePop(p, natt, anker, ev) {
+  lukkPop();
+  aapenFor = anker;
+  anker.classList.add('open');
+  const sluttP = p.s + p.n;
+  let a = p.n <= MAKS_NETTER ? p.s : natt;
+  let b = Math.min(sluttP, a + MAKS_NETTER);
+
+  pop.innerHTML =
+    `<button class="x" aria-label="Lukk">×</button>` +
+    `<h2>${esc(p.h.navn)}</h2>` +
+    `<p>${p.h.senger ? p.h.senger + ' sengeplasser · ' : ''}ledig ${datoTekst(p.s)} – ${datoTekst(sluttP)} (${netterTekst(p.n)})</p>` +
+    `<div class="row"><label>Ankomst<select id="pop-a"></select></label><label>Avreise<select id="pop-b"></select></label></div>` +
+    `<ul id="pop-info"></ul>` +
+    `<a class="go" id="pop-go" target="_blank" rel="noopener"></a>` +
+    `<p class="note">Maks ${MAKS_NETTER} døgn per bestilling. Innsjekk kl. 13, utsjekk kl. 11.</p>`;
+  const selA = $('pop-a'), selB = $('pop-b');
+  const valg = i => `<option value="${i}">${datoTekst(i)}${D[i].fri ? ' · ' + esc(D[i].fri) : ''}</option>`;
+
+  const tegn = () => {
+    selA.innerHTML = '';
+    for (let i = p.s; i < sluttP; i++) selA.insertAdjacentHTML('beforeend', valg(i));
+    selA.value = a;
+    const maks = Math.min(sluttP, a + MAKS_NETTER);
+    if (b <= a || b > maks) b = maks;
+    selB.innerHTML = '';
+    for (let i = a + 1; i <= maks; i++) selB.insertAdjacentHTML('beforeend', valg(i));
+    selB.value = b;
+    const linje = (navn, i) => `<li>${baatHtml(i)}<span>${navn} ${datoTekst(i)}</span></li>`;
+    $('pop-info').innerHTML = linje('ankomst', a) + linje('avreise', b);
+    const go = $('pop-go');
+    go.href = bookingUrl(p.h.slug, a, b);
+    go.textContent = `Book ${netterTekst(b - a)} på lagoya.no ↗`;
+  };
+  selA.addEventListener('change', () => { a = +selA.value; tegn(); });
+  selB.addEventListener('change', () => { b = +selB.value; tegn(); });
+  pop.querySelector('.x').addEventListener('click', lukkPop);
+  tegn();
+
+  pop.hidden = false;
+  const r = anker.getBoundingClientRect();
+  const px = ev && ev.detail !== 0 ? ev.clientX : r.right;
+  const py = ev && ev.detail !== 0 ? ev.clientY : r.top;
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  const venstre = px + 14 + w > innerWidth - 8 ? Math.max(8, px - 14 - w) : px + 14;
+  const topp = Math.max(8, Math.min(py - 20, innerHeight - h - 8));
+  pop.style.left = (venstre + scrollX) + 'px';
+  pop.style.top = (topp + scrollY) + 'px';
+  selA.focus({ preventScroll: true });
+}
+
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') lukkPop(); });
+document.addEventListener('mousedown', ev => {
+  if (!pop.hidden && !pop.contains(ev.target) && !(aapenFor && aapenFor.contains(ev.target))) lukkPop();
+});
+
+/* ---------- start ---------- */
+byggKalender();
+$('f-netter').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  filter.netter = +b.dataset.v;
+  $('f-netter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  oppdater();
+}));
+$('f-senger').addEventListener('change', ev => { filter.senger = +ev.target.value; oppdater(); });
+$('f-helg').addEventListener('change', ev => { filter.helg = ev.target.checked; oppdater(); });
+$('visning').querySelectorAll('button').forEach(b => b.addEventListener('click', () => settVisning(b.dataset.v)));
+oppdater();
+plasser();
+addEventListener('resize', plasser);
+addEventListener('load', plasser);
+</script>
+</body>
+</html>
