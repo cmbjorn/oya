@@ -1,212 +1,781 @@
 <!doctype html>
 <html lang="nb">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060a0f">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark">
-<title>59°44′N 10°34′Ø</title>
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<title>Ledige hytter på Lågøya</title>
 <style>
 :root {
-  --sea: #060a0f;
-  --deep: #0b1722;
-  --ink: #d9ebe6;
-  --muted: #6d8686;
-  --glow: #7fe0cf;
-  --err: #f0a08c;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text: #191919;
+  --text-2: #666666;
+  --grid: #e7e7e7;
+  --line: #c2c2c2;
+  --weekend: #eef1f5;
+  --holiday: #fdecec;
+  --holiday-ink: #b3262a;
+  --month: #dfe6ee;
+  --accent: #1b64be;
+  --n1: #84b9f3; --n1-ink: #0b0b0b;
+  --n2: #338ced; --n2-ink: #0b0b0b;
+  --n3: #1b64be; --n3-ink: #ffffff;
+  --n4: #0e3d7e; --n4-ink: #ffffff;
+  --boat: #bfeee4; --boat-ink: #064d3f;
+  --warn-bg: #fff3d6; --warn-ink: #6b4a00;
+  --H: 28px;   /* høyde per dag */
+  --CW: 58px;  /* bredde per hytte */
+  --LW: 276px; /* bredde på dato-kolonnen */
+  --headH: 46px;
+  --n: 19;     /* antall hytter, settes av skriptet */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --grid: #303030;
+    --line: #474747;
+    --weekend: #23272e;
+    --holiday: #3a2021;
+    --holiday-ink: #f08a8b;
+    --month: #2a323d;
+    --accent: #6aabf1;
+    --n1: #1757ac; --n1-ink: #ffffff;
+    --n2: #257de0; --n2-ink: #ffffff;
+    --n3: #6aabf1; --n3-ink: #0b0b0b;
+    --n4: #b6d5f8; --n4-ink: #0b0b0b;
+    --boat: #0d4a3f; --boat-ink: #bfeee4;
+    --warn-bg: #3d3110; --warn-ink: #f3d68a;
+  }
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+html { scroll-padding-top: 0; -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; overflow-x: hidden;
-  background: radial-gradient(120% 90% at 30% 45%, var(--deep) 0%, var(--sea) 62%) fixed var(--sea);
-  color: var(--ink); font: 16px/1.5 var(--serif);
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-/* tåke som driver sakte over sjøen */
-body::before, body::after {
-  content: ""; position: fixed; inset: -20%; pointer-events: none;
+button, select { font: inherit; color: inherit; }
+
+/* ---------- topp ---------- */
+.top { position: sticky; left: 0; width: 100vw; max-width: 100%; padding: 20px 20px 12px; }
+h1 { margin: 0 0 2px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.sub { margin: 0; color: var(--text-2); }
+.warn {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  background: var(--warn-bg); color: var(--warn-ink); font-size: 12.5px;
+}
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 14px; }
+.ctl { display: flex; align-items: center; gap: 8px; }
+.ctl > span { color: var(--text-2); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 5px 11px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); font-weight: 600; }
+select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+label.chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.spacer { flex: 1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 3px 11px; cursor: pointer; text-transform: capitalize;
+}
+.chip b { font-weight: 650; margin-left: 4px; }
+.chip.null { color: var(--text-2); }
+.chip.null b { font-weight: 400; }
+
+.forkl-knapp { display: none; margin-top: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--grid); }
+.sw.k1 { background: var(--n1); } .sw.k2 { background: var(--n2); }
+.sw.k3 { background: var(--n3); } .sw.k4 { background: var(--n4); }
+.sw.we { background: var(--weekend); } .sw.ho { background: var(--holiday); }
+.sw.un { background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 6px); }
+.sw.no { background: var(--surface); }
+
+/* ---------- kalender ---------- */
+main { padding: 0 20px 60px; width: max-content; min-width: 100%; }
+.grid { position: relative; width: max-content; background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; }
+.head {
+  position: sticky; top: 0; z-index: 30; display: flex; height: var(--headH);
+  background: var(--surface); border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0;
+}
+.corner {
+  position: sticky; left: 0; z-index: 31; width: var(--LW); flex: none; background: var(--surface);
+  display: grid; grid-template-columns: 34px 58px 62px 1fr; align-items: end;
+  padding: 0 6px 6px 10px; font-size: 11px; color: var(--text-2); border-radius: 10px 0 0 0;
+}
+.cab {
+  width: var(--CW); flex: none; display: flex; flex-direction: column; justify-content: center;
+  text-align: center; border-left: 1px solid var(--grid); padding: 0 1px; line-height: 1.25;
+  color: inherit; text-decoration: none;
+}
+.cab:hover b { text-decoration: underline; }
+.cab b { font-size: 11px; font-weight: 650; white-space: nowrap; letter-spacing: -0.02em; }
+.cab small { font-size: 10.5px; color: var(--text-2); }
+
+.month {
+  position: sticky; top: var(--headH); z-index: 20; height: 30px; display: flex; align-items: center;
+  background: var(--month); border-bottom: 1px solid var(--line); scroll-margin-top: var(--headH);
+}
+.month > div { position: sticky; left: 0; padding-left: 10px; white-space: nowrap; }
+.month b { font-size: 15px; font-weight: 700; text-transform: capitalize; }
+.month span { margin-left: 10px; font-size: 12.5px; color: var(--text-2); }
+section { scroll-margin-top: var(--headH); }
+
+.day { display: flex; height: var(--H); border-bottom: 1px solid var(--grid); --row: var(--surface); background: var(--row); }
+.day.we { --row: var(--weekend); }
+.day.ho { --row: var(--holiday); }
+.info {
+  position: sticky; left: 0; z-index: 15; width: var(--LW); flex: none; background: var(--row);
+  display: grid; grid-template-columns: 34px 58px 62px 1fr; align-items: center;
+  padding: 0 6px 0 10px; border-right: 1px solid var(--line); white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.wd { color: var(--text-2); }
+.day.we .wd, .day.we .dt { font-weight: 650; color: var(--text); }
+.day.ho .wd, .day.ho .dt { font-weight: 650; color: var(--holiday-ink); }
+.boat { font-size: 11px; }
+.boat.on {
+  justify-self: start; background: var(--boat); color: var(--boat-ink);
+  padding: 1px 8px; border-radius: 999px; font-weight: 600;
+}
+.boat.off { color: var(--text-2); opacity: 0.8; }
+.boat.off .kort { display: none; }
+.hol { font-size: 10.5px; line-height: 1.15; max-height: 100%; color: var(--holiday-ink); overflow: hidden; white-space: normal; font-weight: 600; }
+.cells {
+  flex: none; position: relative;
+  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px);
+  background-size: var(--CW) 100%;
+}
+
+.bars { position: absolute; top: 0; left: var(--LW); z-index: 10; pointer-events: none; }
+.bar {
+  position: absolute; pointer-events: auto; cursor: pointer; border: 0; border-radius: 5px;
+  padding: 3px 0 0; font-size: 10.5px; font-weight: 650; line-height: 1.2; text-align: center;
+  display: flex; align-items: flex-start; justify-content: center; white-space: nowrap; overflow: hidden;
+  transition: opacity .12s;
+}
+.bar.k1 { background: var(--n1); color: var(--n1-ink); }
+.bar.k2 { background: var(--n2); color: var(--n2-ink); }
+.bar.k3 { background: var(--n3); color: var(--n3-ink); }
+.bar.k4 { background: var(--n4); color: var(--n4-ink); }
+.bar:hover, .bar:focus-visible, .bar.open { outline: 2px solid var(--text); outline-offset: 1px; }
+.bar.ned { align-items: flex-end; padding: 0 0 1px; } /* starter rett før en månedsoverskrift */
+.bar.dim { opacity: 0.18; }
+.unk {
+  position: absolute; left: 0; pointer-events: none;
+  background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 7px); opacity: 0.6;
+}
+
+.empty { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); }
+
+/* ---------- liste ---------- */
+#liste { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; overflow: hidden; min-width: 900px; }
+.lh, .lr {
+  display: grid; gap: 0 14px; align-items: center; padding: 7px 12px; border-bottom: 1px solid var(--grid); white-space: nowrap;
+  grid-template-columns: minmax(170px, 1.7fr) minmax(110px, 1fr) 60px minmax(110px, 1.2fr) 60px 60px 110px 110px 120px;
+}
+.lh { font-size: 12px; color: var(--text-2); font-weight: 600; }
+.lm { padding: 7px 12px; background: var(--month); font-weight: 700; text-transform: capitalize; border-bottom: 1px solid var(--grid); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.lr .m { display: none; }
+.lr .boat.off { font-size: 12px; }
+.tag { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--weekend); font-weight: 600; }
+.go {
+  display: inline-block; padding: 4px 12px; border-radius: 7px; background: var(--accent); color: var(--surface);
+  text-decoration: none; font-weight: 600; border: 0; cursor: pointer;
+}
+.go:hover { filter: brightness(1.1); }
+.go.alt { background: none; color: var(--accent); border: 1px solid var(--accent); }
+
+/* ---------- valg av datoer ---------- */
+.pop {
+  position: absolute; z-index: 50; width: 300px; padding: 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.22);
+}
+.pop h2 { margin: 0 26px 2px 0; font-size: 16px; }
+.pop p { margin: 0 0 10px; color: var(--text-2); font-size: 13px; }
+.pop .x { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--text-2); padding: 4px 8px; }
+.pop .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.pop label { display: grid; gap: 3px; font-size: 12px; color: var(--text-2); }
+.pop select { width: 100%; color: var(--text); }
+.pop ul { margin: 0 0 12px; padding: 0; list-style: none; font-size: 13px; display: grid; gap: 4px; }
+.pop li { display: flex; gap: 8px; align-items: center; }
+.pop .go { display: block; text-align: center; padding: 9px 12px; font-size: 14.5px; }
+.pop .note { margin: 8px 0 0; font-size: 11.5px; }
+
+/* ---------- telefon: hele kalenderen i skjermbredden ---------- */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1000px) {
+  :root {
+    --LW: 92px; --H: 30px; --headH: 84px;
+    --CW: calc((100vw - 19px - var(--LW) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / var(--n));
+  }
+  body { -webkit-tap-highlight-color: transparent; }
+  .top {
+    padding: max(14px, env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px));
+  }
+  h1 { font-size: 19px; }
+  .sub { font-size: 13px; }
+  .controls { gap: 10px 14px; margin-top: 12px; }
+  .spacer { display: none; }
+  .seg button { padding: 8px 13px; }
+  select { font-size: 16px; padding: 6px 8px; } /* 16px hindrer at iOS zoomer inn */
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 12px -12px 0; padding: 0 12px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 6px 12px; }
+  .forkl-knapp { display: inline-block; }
+  .legend { display: none; }
+  .legend.vis { display: flex; }
+
+  main {
+    width: auto; min-width: 0;
+    padding: 0 calc(8px + env(safe-area-inset-right, 0px)) calc(70px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+  }
+  .grid, .head { border-radius: 8px; }
+  .head { border-radius: 8px 8px 0 0; }
+  .corner { padding: 0; }
+  .corner span { display: none; }
+  .cab {
+    display: block; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left;
+    padding: 5px 0; line-height: calc(var(--CW) - 1px);
+  }
+  .cab b { font-size: 10.5px; letter-spacing: 0; font-weight: 600; }
+  .cab small { display: none; }
+  .month { height: 28px; }
+  .month b { font-size: 14px; }
+  .month span { font-size: 12px; margin-left: 8px; }
+  .info { grid-template-columns: 30px 22px 1fr; align-content: center; padding: 0 2px 0 6px; font-size: 12.5px; line-height: 1.25; }
+  .info > span:empty, .dt .mm { display: none; }
+  .info > .hol { grid-column: 1 / -1; max-height: none; font-size: 8.5px; line-height: 1; white-space: nowrap; text-overflow: ellipsis; }
+  .info .boat.on { padding: 0 6px; font-size: 10px; }
+  .info .boat.off .lang { display: none; }
+  .info .boat.off .kort { display: inline; padding-left: 9px; }
+  .bar { font-size: 0; padding: 0; border-radius: 3px; }
+
+  #liste { min-width: 0; }
+  .lh { display: none; }
+  .lr { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 11px 12px; white-space: normal; }
+  .lr .d { display: none; }
+  .lr .m { display: block; grid-column: 1; }
+  .lr .l-go { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .m-hytte, .m-baat { font-size: 13px; color: var(--text-2); }
+  .m-hytte b { color: var(--text); }
+  .m-baat .boat { margin-right: 2px; }
+  .l-go .go { padding: 9px 14px; }
+
+  /* valg av datoer som ark fra bunnen */
+  .pop {
+    position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; z-index: 70;
+    border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, .35);
+  }
+  .pop h2 { font-size: 18px; }
+  .pop select { font-size: 16px; padding: 9px 8px; }
+  .pop ul { font-size: 14px; gap: 6px; }
+  .pop .go { padding: 13px 12px; font-size: 16px; }
+  .pop .x { font-size: 26px; padding: 8px 12px; }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!-- Intro: øya tegnes opp i mørket, så åpner et hull seg fra midten av øya og kalenderen kommer fram.
+     Settes inn rett etter <body> av bygg_nettsted.mjs. Trykk, klikk eller en tast hopper over. -->
+<style>
+@property --hull { syntax: '<percentage>'; inherits: false; initial-value: -20%; }
+html.intro-pa { overflow: hidden; }
+.top, main { transition: opacity .9s .35s ease, transform 1.3s .2s cubic-bezier(.2, .7, .2, 1); }
+html.intro-pa .top, html.intro-pa main { opacity: 0; transform: scale(.975); }
+
+#intro {
+  --sjo: #060a0f; --dyp: #0b1722; --blekk: #d9ebe6; --dempet: #6d8686; --glod: #7fe0cf;
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(120% 90% at 50% 45%, var(--dyp) 0%, var(--sjo) 62%) var(--sjo);
+  color: var(--blekk); -webkit-tap-highlight-color: transparent;
+}
+#intro::before {
+  content: ""; position: absolute; inset: -20%; pointer-events: none;
   background:
     radial-gradient(38% 26% at 22% 30%, rgba(127, 224, 207, .07), transparent 70%),
     radial-gradient(34% 30% at 72% 68%, rgba(96, 140, 190, .08), transparent 70%);
-  animation: driv 46s ease-in-out infinite alternate;
+  animation: intro-driv 30s ease-in-out infinite alternate;
 }
-body::after { animation-duration: 71s; animation-direction: alternate-reverse; transform: scaleX(-1); opacity: .8; }
-@keyframes driv { from { translate: -4% -2%; } to { translate: 5% 3%; } }
+@keyframes intro-driv { from { translate: -4% -2%; } to { translate: 5% 3%; } }
+#intro .kart { position: relative; display: grid; justify-items: center; gap: 14px; }
+#intro svg { height: min(64vh, 540px); width: auto; overflow: visible; }
+#intro .tekst { display: grid; justify-items: center; gap: 8px; opacity: 0; animation: intro-inn 1.2s .9s ease forwards; }
+#intro .navn { font: 600 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .62em; margin-right: -.62em; }
+#intro .pos { font: 10.5px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .34em; margin-right: -.34em; color: var(--dempet); }
+#intro .osm { position: absolute; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); font: 10px/1 ui-monospace, Menlo, monospace; color: var(--dempet); opacity: .6; }
+@keyframes intro-inn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 
-main {
-  position: relative; z-index: 1; min-height: 100%;
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center;
-  max-width: 1040px; margin: 0 auto; padding: 32px 28px;
+#intro .ekko { fill: none; stroke: var(--glod); vector-effect: non-scaling-stroke; stroke-width: 1; stroke-dasharray: 2 9; opacity: 0; animation: intro-ekko 1.6s .7s ease forwards, intro-sig 60s linear infinite; }
+#intro .ekko.b { stroke-dasharray: 1 13; animation-delay: .95s, 0s; --o: .26; }
+#intro .ekko.c { stroke-dasharray: 1 19; animation-delay: 1.2s, 0s; --o: .16; }
+@keyframes intro-ekko { to { opacity: var(--o, .42); } }
+@keyframes intro-sig { to { stroke-dashoffset: -440; } }
+#intro .skygge { fill: none; stroke: var(--glod); stroke-width: 5; opacity: 0; filter: url(#intro-dis); animation: intro-glod 1.4s 1s ease forwards; }
+@keyframes intro-glod { to { opacity: .34; } }
+#intro .land {
+  fill: url(#intro-indre); fill-opacity: 0; stroke: var(--blekk); stroke-width: 1.15; stroke-linejoin: round;
+  stroke-dasharray: 1000; stroke-dashoffset: 1000;
+  animation: intro-tegn 1.5s .1s cubic-bezier(.45, 0, .2, 1) forwards, intro-fyll 1s 1.2s ease forwards;
 }
-.kart { display: grid; justify-items: center; gap: 18px; }
-.kart svg { height: min(76vh, 640px); width: auto; max-width: 100%; overflow: visible; }
-.pos { font: 11px/1 var(--mono); letter-spacing: .34em; color: var(--muted); white-space: nowrap; }
+@keyframes intro-tegn { to { stroke-dashoffset: 0; } }
+@keyframes intro-fyll { to { fill-opacity: 1; } }
+#intro .lys, #intro .ring { opacity: 0; animation: intro-inn .4s 1.4s ease forwards; }
+#intro .ring { fill: none; stroke: var(--glod); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: intro-puls 2.4s 1.4s ease-out infinite; }
+@keyframes intro-puls { from { scale: 1; opacity: .8; } to { scale: 14; opacity: 0; } }
+#intro .lys { fill: var(--glod); }
 
-.ekko { fill: none; stroke: var(--glow); vector-effect: non-scaling-stroke; stroke-width: 1; stroke-dasharray: 2 9; animation: sig 60s linear infinite; }
-.ekko.b { stroke-dasharray: 1 13; animation-duration: 90s; animation-direction: reverse; }
-.ekko.c { stroke-dasharray: 1 19; animation-duration: 130s; }
-@keyframes sig { to { stroke-dashoffset: -440; } }
-.skygge { fill: none; stroke: var(--glow); stroke-width: 5; opacity: .32; filter: url(#dis); }
-.land { fill: url(#indre); stroke: var(--ink); stroke-width: 1.15; stroke-linejoin: round; opacity: .9; }
-.spor { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-dasharray: 46 954; filter: url(#dis2); animation: rundt 26s linear infinite; }
-@keyframes rundt { to { stroke-dashoffset: -1000; } }
-.lys { fill: var(--glow); }
-.ring { fill: none; stroke: var(--glow); stroke-width: 1; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: puls 5.2s ease-out infinite; }
-.ring.to { animation-delay: 2.6s; }
-@keyframes puls { from { scale: 1; opacity: .75; } to { scale: 15; opacity: 0; } }
+/* Utgangen: hullet vokser fra øya, øya stuper mot betrakteren og løses opp. */
+#intro.ut {
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent var(--hull), #000 calc(var(--hull) + 18%));
+          mask-image: radial-gradient(circle at 50% 46%, transparent var(--hull), #000 calc(var(--hull) + 18%));
+}
+#intro.ut.ga { --hull: 150%; pointer-events: none; transition: --hull 1.25s cubic-bezier(.65, 0, .25, 1), opacity .5s .85s ease; opacity: 0; }
+#intro.ut.ga .kart { transform: scale(5.5); filter: blur(10px); opacity: 0; transition: transform 1.25s cubic-bezier(.6, 0, .25, 1), filter 1s ease, opacity .9s .15s ease; }
+#intro.ut.ga .tekst { opacity: 0; transition: opacity .3s; animation: none; }
 
-form { width: min(100%, 320px); justify-self: center; display: grid; gap: 22px; }
-.frase { margin: 0 0 6px; font-style: italic; font-size: 19px; color: var(--ink); opacity: .82; letter-spacing: .01em; }
-label { display: grid; gap: 6px; font: 10.5px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
-input {
-  appearance: none; width: 100%; background: transparent; color: var(--ink);
-  border: 0; border-bottom: 1px solid rgba(217, 235, 230, .28); border-radius: 0;
-  padding: 8px 0 9px; font: 18px/1.3 var(--serif); letter-spacing: .02em; outline: none;
-  transition: border-color .2s, box-shadow .2s;
-}
-input:focus { border-bottom-color: var(--glow); box-shadow: 0 1px 0 0 var(--glow); }
-input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
-button {
-  justify-self: start; margin-top: 4px; padding: 11px 22px; cursor: pointer;
-  background: transparent; color: var(--ink); border: 1px solid rgba(127, 224, 207, .55); border-radius: 999px;
-  font: 11.5px/1 var(--mono); letter-spacing: .28em; text-transform: uppercase;
-  transition: background .2s, color .2s, box-shadow .2s;
-}
-button:hover, button:focus-visible { background: var(--glow); color: var(--sea); box-shadow: 0 0 28px rgba(127, 224, 207, .35); outline: none; }
-button[disabled] { opacity: .55; cursor: progress; }
-.melding { min-height: 1.4em; margin: -6px 0 0; font: 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--err); }
-form.feil { animation: rist .35s; }
-@keyframes rist { 25% { translate: -6px; } 50% { translate: 5px; } 75% { translate: -3px; } }
-footer { position: fixed; z-index: 1; right: 14px; bottom: 10px; font: 10px/1 var(--mono); color: var(--muted); opacity: .6; }
-footer a { color: inherit; }
-body.venter main { opacity: 0; }
-
-@media (max-width: 720px) {
-  main { grid-template-columns: 1fr; gap: 26px; padding: max(26px, env(safe-area-inset-top)) 24px calc(54px + env(safe-area-inset-bottom)); align-content: center; }
-  .kart svg { height: min(46vh, 420px); }
-}
 @media (prefers-reduced-motion: reduce) {
-  body::before, body::after, .ekko, .spor, .ring, form.feil { animation: none; }
-  .spor, .ring { display: none; }
+  #intro *, #intro::before { animation-duration: .01s !important; animation-delay: 0s !important; }
+  #intro.ut.ga, #intro.ut.ga .kart { transition: opacity .6s ease !important; transform: none; filter: none; }
 }
 </style>
-</head>
-<body class="venter">
-<main>
-  <div class="kart" aria-hidden="true">
-    <svg viewBox="-130 -235 260 470" role="img">
+<div id="intro" role="presentation" aria-hidden="true">
+  <div class="kart">
+    <svg viewBox="-130 -235 260 470">
       <defs>
-        <path id="oy" pathLength="1000" d="M-53.7,-88.2 -52.0,-85.6 -53.1,-81.9 -51.5,-77.3 -52.3,-72.7 -51.2,-65.2 -51.6,-57.6 -49.1,-55.5 -48.9,-48.9 -47.1,-37.9 -46.5,-27.5 -43.8,-17.4 -40.9,-7.0 -38.5,2.3 -35.6,13.6 -35.3,20.3 -36.4,25.2 -34.1,34.6 -34.4,42.9 -36.1,48.9 -38.2,54.6 -36.6,62.0 -36.8,65.6 -33.3,75.0 -36.4,74.4 -38.8,78.8 -36.6,92.0 -35.7,99.8 -37.5,102.3 -35.6,103.9 -35.2,116.1 -32.5,123.7 -29.2,128.6 -25.3,132.1 -27.0,138.8 -23.1,139.3 -23.7,142.5 -19.9,147.3 -18.5,152.9 -17.9,157.4 -13.7,161.8 -14.4,163.5 -10.6,167.6 -11.5,170.2 -9.7,176.1 -6.4,181.5 -2.6,184.7 -2.8,187.8 1.9,193.4 7.3,200.0 10.8,196.6 13.7,190.6 17.3,183.6 19.6,178.9 20.2,172.3 22.0,165.4 23.4,158.9 25.4,152.6 24.9,148.0 25.3,140.5 23.5,139.0 25.5,135.2 26.2,123.9 25.2,118.0 24.9,114.6 25.7,111.7 23.2,104.0 20.2,100.6 20.8,89.3 16.7,86.5 12.2,77.5 8.6,74.3 2.5,71.6 0.2,67.3 -1.4,62.8 1.6,58.0 0.1,52.8 0.7,47.6 0.7,46.6 -1.1,42.0 -0.2,36.6 2.3,29.5 7.1,24.6 13.3,18.8 20.5,11.5 25.3,8.5 24.8,4.4 25.1,-6.5 28.9,-21.9 31.0,-35.3 41.0,-56.6 46.3,-62.4 41.2,-71.2 44.7,-71.7 46.6,-81.4 46.8,-90.6 41.1,-92.1 38.7,-99.0 39.5,-106.3 44.9,-117.8 47.6,-119.0 49.6,-125.8 51.3,-133.8 53.7,-142.4 52.7,-163.4 46.3,-171.3 42.6,-169.5 39.5,-167.6 38.0,-168.2 38.2,-173.9 34.3,-171.4 31.3,-170.8 31.5,-175.1 30.5,-178.4 28.9,-178.2 27.3,-173.1 23.8,-169.4 21.3,-170.6 19.7,-174.2 15.9,-169.4 13.5,-165.9 10.6,-163.8 4.0,-164.8 0.4,-167.6 0.9,-172.9 3.1,-177.1 10.0,-181.0 18.7,-182.9 20.0,-196.1 11.0,-200.0 -1.3,-194.2 -7.5,-186.8 -9.3,-178.8 -19.2,-175.3 -25.3,-166.8 -27.6,-161.7 -28.0,-160.5 -30.2,-155.6 -35.6,-147.5 -37.1,-141.9 -41.0,-136.7 -45.0,-125.0 -50.1,-118.1 -52.7,-106.5 -52.4,-94.9Z"/>
-        <filter id="dis" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
-        <filter id="dis2" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="0.7"/></filter>
-        <radialGradient id="indre" cx="50%" cy="45%" r="60%">
-          <stop offset="0" stop-color="#7fe0cf" stop-opacity=".10"/>
+        <path id="intro-oy" pathLength="1000" d="M-53.7,-88.2 -52.0,-85.6 -53.1,-81.9 -51.5,-77.3 -52.3,-72.7 -51.2,-65.2 -51.6,-57.6 -49.1,-55.5 -48.9,-48.9 -47.1,-37.9 -46.5,-27.5 -43.8,-17.4 -40.9,-7.0 -38.5,2.3 -35.6,13.6 -35.3,20.3 -36.4,25.2 -34.1,34.6 -34.4,42.9 -36.1,48.9 -38.2,54.6 -36.6,62.0 -36.8,65.6 -33.3,75.0 -36.4,74.4 -38.8,78.8 -36.6,92.0 -35.7,99.8 -37.5,102.3 -35.6,103.9 -35.2,116.1 -32.5,123.7 -29.2,128.6 -25.3,132.1 -27.0,138.8 -23.1,139.3 -23.7,142.5 -19.9,147.3 -18.5,152.9 -17.9,157.4 -13.7,161.8 -14.4,163.5 -10.6,167.6 -11.5,170.2 -9.7,176.1 -6.4,181.5 -2.6,184.7 -2.8,187.8 1.9,193.4 7.3,200.0 10.8,196.6 13.7,190.6 17.3,183.6 19.6,178.9 20.2,172.3 22.0,165.4 23.4,158.9 25.4,152.6 24.9,148.0 25.3,140.5 23.5,139.0 25.5,135.2 26.2,123.9 25.2,118.0 24.9,114.6 25.7,111.7 23.2,104.0 20.2,100.6 20.8,89.3 16.7,86.5 12.2,77.5 8.6,74.3 2.5,71.6 0.2,67.3 -1.4,62.8 1.6,58.0 0.1,52.8 0.7,47.6 0.7,46.6 -1.1,42.0 -0.2,36.6 2.3,29.5 7.1,24.6 13.3,18.8 20.5,11.5 25.3,8.5 24.8,4.4 25.1,-6.5 28.9,-21.9 31.0,-35.3 41.0,-56.6 46.3,-62.4 41.2,-71.2 44.7,-71.7 46.6,-81.4 46.8,-90.6 41.1,-92.1 38.7,-99.0 39.5,-106.3 44.9,-117.8 47.6,-119.0 49.6,-125.8 51.3,-133.8 53.7,-142.4 52.7,-163.4 46.3,-171.3 42.6,-169.5 39.5,-167.6 38.0,-168.2 38.2,-173.9 34.3,-171.4 31.3,-170.8 31.5,-175.1 30.5,-178.4 28.9,-178.2 27.3,-173.1 23.8,-169.4 21.3,-170.6 19.7,-174.2 15.9,-169.4 13.5,-165.9 10.6,-163.8 4.0,-164.8 0.4,-167.6 0.9,-172.9 3.1,-177.1 10.0,-181.0 18.7,-182.9 20.0,-196.1 11.0,-200.0 -1.3,-194.2 -7.5,-186.8 -9.3,-178.8 -19.2,-175.3 -25.3,-166.8 -27.6,-161.7 -28.0,-160.5 -30.2,-155.6 -35.6,-147.5 -37.1,-141.9 -41.0,-136.7 -45.0,-125.0 -50.1,-118.1 -52.7,-106.5 -52.4,-94.9Z"/>
+        <filter id="intro-dis" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+        <radialGradient id="intro-indre" cx="50%" cy="45%" r="60%">
+          <stop offset="0" stop-color="#7fe0cf" stop-opacity=".12"/>
           <stop offset="1" stop-color="#7fe0cf" stop-opacity=".02"/>
         </radialGradient>
       </defs>
       <g transform="translate(-3.3 -25.3)">
-        <use href="#oy" class="ekko c" opacity=".16" transform="scale(1.62 1.2) translate(--3.3 --25.3)"/>
-        <use href="#oy" class="ekko b" opacity=".26" transform="scale(1.4 1.13) translate(--3.3 --25.3)"/>
-        <use href="#oy" class="ekko" opacity=".42" transform="scale(1.2 1.065) translate(--3.3 --25.3)"/>
+        <use href="#intro-oy" class="ekko c" transform="scale(1.62 1.2) translate(3.3 25.3)"/>
+        <use href="#intro-oy" class="ekko b" transform="scale(1.4 1.13) translate(3.3 25.3)"/>
+        <use href="#intro-oy" class="ekko" transform="scale(1.2 1.065) translate(3.3 25.3)"/>
       </g>
-      <use href="#oy" class="skygge"/>
-      <use href="#oy" class="land"/>
-      <use href="#oy" class="spor"/>
+      <use href="#intro-oy" class="skygge"/>
+      <use href="#intro-oy" class="land"/>
       <circle class="ring" cx="42.6" cy="-81.4" r="1.6"/>
-      <circle class="ring to" cx="42.6" cy="-81.4" r="1.6"/>
       <circle class="lys" cx="42.6" cy="-81.4" r="1.6"/>
     </svg>
-    <div class="pos">59°44′N&nbsp;&nbsp;10°34′Ø</div>
+    <div class="tekst">
+      <div class="navn">LÅGØYA</div>
+      <div class="pos">59°44′N&nbsp;&nbsp;10°34′Ø</div>
+    </div>
+  </div>
+  <div class="osm">Omriss © OpenStreetMap-bidragsytere</div>
+</div>
+<script>
+(() => {
+  const intro = document.getElementById('intro');
+  const rot = document.documentElement;
+  rot.classList.add('intro-pa');
+  try { localStorage.removeItem('oy.nokkel'); } catch {} // rester fra den gamle innloggingen
+  const rolig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ferdig = false;
+  const ga = () => {
+    if (ferdig) return;
+    ferdig = true;
+    intro.classList.add('ut');
+    // Masken legges på først; overgangen starter i neste bilde, så hullet vokser fra ingenting.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      intro.classList.add('ga');
+      rot.classList.remove('intro-pa');
+    }));
+    setTimeout(() => intro.remove(), 1500);
+  };
+  setTimeout(ga, rolig ? 600 : 2900);
+  intro.addEventListener('pointerdown', ga);
+  addEventListener('keydown', ga, { once: true });
+})();
+</script>
+
+
+<header class="top">
+  <h1>Ledige hytter på Lågøya</h1>
+  <p class="sub" id="sammendrag"></p>
+
+  <div class="controls">
+    <div class="ctl"><span>Sammenhengende netter</span>
+      <div class="seg" id="f-netter">
+        <button data-v="1" aria-pressed="true">Alle</button>
+        <button data-v="2" aria-pressed="false">2+</button>
+        <button data-v="3" aria-pressed="false">3+</button>
+        <button data-v="5" aria-pressed="false">5+</button>
+      </div>
+    </div>
+    <div class="ctl"><span>Sengeplasser</span>
+      <select id="f-senger">
+        <option value="0">Alle</option>
+        <option value="6">6 eller flere</option>
+        <option value="8">8 eller flere</option>
+        <option value="10">10 eller flere</option>
+      </select>
+    </div>
+    <label class="chk"><input type="checkbox" id="f-helg"> Bare perioder med helgenatt (fre/lør)</label>
+    <div class="spacer"></div>
+    <div class="seg" id="visning">
+      <button data-v="kalender" aria-pressed="true">Kalender</button>
+      <button data-v="liste" aria-pressed="false">Liste</button>
+    </div>
   </div>
 
-  <form id="skjema" autocomplete="on" novalidate>
-    <p class="frase">Bare for dem som kjenner veien over.</p>
-    <label>Brukernavn
-      <input id="bruker" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-    </label>
-    <label>Passord
-      <input id="passord" name="password" type="password" autocomplete="current-password" required>
-    </label>
-    <button id="knapp" type="submit">Gå i land</button>
-    <p class="melding" id="melding" role="alert"></p>
-  </form>
+  <div class="chips" id="maaneder" aria-label="Hopp til måned"></div>
+
+  <button class="chip forkl-knapp" id="forklaring-knapp" aria-expanded="false" aria-controls="forklaring">Forklaring</button>
+  <div class="legend" id="forklaring">
+    <span><i class="sw k1"></i>1 natt ledig</span>
+    <span><i class="sw k2"></i>2 netter</span>
+    <span><i class="sw k3"></i>3–4 netter</span>
+    <span><i class="sw k4"></i>5+ netter sammenhengende</span>
+    <span><i class="sw no"></i>opptatt / ikke bookbar</span>
+    <span><i class="sw we"></i>lørdag og søndag</span>
+    <span><i class="sw ho"></i>offentlig fridag</span>
+    <span><b class="boat on">Båt</b>rutebåten går (hovedregel – sjekk B21 på ruter.no)</span>
+    <span id="forklaring-ukjent" hidden><i class="sw un"></i>ikke hentet</span>
+    <span>Et felt går fra midt på ankomstdagen til midt på avreisedagen. Klikk for å booke.</span>
+  </div>
+  <div class="empty" id="tomt" hidden></div>
+</header>
+
+<main>
+  <div class="grid" id="kalender"></div>
+  <div id="liste" hidden></div>
 </main>
-<footer>Omriss © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>-bidragsytere</footer>
+
+<div class="pop" id="pop" hidden></div>
 
 <script>
-/* Innholdet ligger kryptert (AES-256-GCM) i kalender.enc.json. Nøkkelen utledes i nettleseren
-   fra brukernavn og passord med PBKDF2 – verken passord eller nøkkel finnes i koden. */
-(() => {
-  const LAGRET = 'oy.nokkel';
-  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const tilB64 = u => btoa(String.fromCharCode(...u));
-  let pakke;
-  const hentPakke = async () => pakke ??= await (await fetch('kalender.enc.json', { cache: 'no-store' })).json();
+const DATA = {"hentet":"2026-12-03T02:20:55+00:00","nettsted":"https://www.lagoya.no","hytter":[{"slug":"dompa","navn":"Dompa","senger":6},{"slug":"enern","navn":"Enern","senger":10},{"slug":"fjellheim","navn":"Fjellheim","senger":8},{"slug":"fjordglott","navn":"Fjordgløtt","senger":6},{"slug":"furulund","navn":"Furulund","senger":12},{"slug":"hylla","navn":"Hylla","senger":5},{"slug":"hogda","navn":"Høgda","senger":9},{"slug":"knausen","navn":"Knausen","senger":6},{"slug":"makeskjaer","navn":"Måkeskjær","senger":6},{"slug":"nordnes","navn":"Nordnes","senger":6},{"slug":"skrenten","navn":"Skrenten","senger":5},{"slug":"sletta","navn":"Sletta","senger":6},{"slug":"solhoy","navn":"Solhøy","senger":5},{"slug":"steinroys","navn":"Steinrøys","senger":6},{"slug":"sydnes","navn":"Sydnes","senger":10},{"slug":"toppas","navn":"Toppås","senger":8},{"slug":"utsikten","navn":"Utsikten","senger":6},{"slug":"varden","navn":"Varden","senger":7},{"slug":"vesthytta","navn":"Vesthytta","senger":5}],"dager":[{"d":"2027-04-16","fri":null,"baat":true,"ledig":["enern","fjellheim","fjordglott","hylla","knausen","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-04-17","fri":null,"baat":true,"ledig":["enern","fjellheim","fjordglott","hylla","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-04-18","fri":null,"baat":true,"ledig":["enern","fjellheim","fjordglott","furulund","hylla","knausen","makeskjaer","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-04-19","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-20","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-21","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-22","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-23","fri":null,"baat":true,"ledig":["fjellheim","fjordglott","furulund","hylla","makeskjaer","skrenten","sletta","solhoy","toppas","varden","vesthytta"]},{"d":"2027-04-24","fri":null,"baat":true,"ledig":["fjellheim","fjordglott","knausen","sletta","solhoy","toppas","varden"]},{"d":"2027-04-25","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-04-26","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-27","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-28","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-29","fri":null,"baat":false,"ledig":[]},{"d":"2027-04-30","fri":null,"baat":true,"ledig":["dompa","fjordglott","knausen","makeskjaer","nordnes","skrenten","sydnes","toppas","utsikten","varden"]},{"d":"2027-05-01","fri":"Arbeidernes dag","baat":true,"ledig":["dompa","fjordglott","toppas","utsikten"]},{"d":"2027-05-02","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-03","fri":null,"baat":false,"ledig":[]},{"d":"2027-05-04","fri":null,"baat":false,"ledig":[]},{"d":"2027-05-05","fri":null,"baat":false,"ledig":[]},{"d":"2027-05-06","fri":"Kr. himmelfartsdag","baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","toppas","utsikten"]},{"d":"2027-05-07","fri":null,"baat":true,"ledig":["fjordglott","hogda","nordnes"]},{"d":"2027-05-08","fri":null,"baat":true,"ledig":[]},{"d":"2027-05-09","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-10","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-11","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-12","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-13","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","vesthytta"]},{"d":"2027-05-14","fri":null,"baat":true,"ledig":["dompa","fjordglott","sletta","utsikten"]},{"d":"2027-05-15","fri":null,"baat":true,"ledig":[]},{"d":"2027-05-16","fri":"1. pinsedag","baat":true,"ledig":["enern","fjellheim","fjordglott","furulund","hogda","knausen","makeskjaer","nordnes","skrenten","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-17","fri":"Grunnlovsdag / 2. pinsedag","baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-18","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-19","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-20","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-21","fri":null,"baat":true,"ledig":["hylla","skrenten","sletta","utsikten","vesthytta"]},{"d":"2027-05-22","fri":null,"baat":true,"ledig":[]},{"d":"2027-05-23","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-24","fri":null,"baat":false,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-25","fri":null,"baat":false,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-26","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-27","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-28","fri":null,"baat":true,"ledig":["dompa","makeskjaer","skrenten","sletta","utsikten"]},{"d":"2027-05-29","fri":null,"baat":true,"ledig":[]},{"d":"2027-05-30","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","nordnes","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-05-31","fri":null,"baat":false,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-01","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-02","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hylla","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-03","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-04","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hylla","skrenten","solhoy","varden"]},{"d":"2027-06-05","fri":null,"baat":true,"ledig":[]},{"d":"2027-06-06","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden"]},{"d":"2027-06-07","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","hylla","nordnes","skrenten","sletta","solhoy","steinroys","toppas","utsikten","varden"]},{"d":"2027-06-08","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hogda","nordnes","skrenten","sletta","solhoy","steinroys","toppas","utsikten","varden"]},{"d":"2027-06-09","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hogda","nordnes","skrenten","sletta","solhoy","steinroys","toppas","utsikten","varden"]},{"d":"2027-06-10","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-11","fri":null,"baat":true,"ledig":["fjordglott","skrenten","utsikten"]},{"d":"2027-06-12","fri":null,"baat":true,"ledig":[]},{"d":"2027-06-13","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hogda","hylla","knausen","nordnes","solhoy","steinroys","toppas","utsikten","vesthytta"]},{"d":"2027-06-14","fri":null,"baat":true,"ledig":["fjellheim","fjordglott","hogda","hylla","knausen","nordnes","solhoy","steinroys","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-15","fri":null,"baat":true,"ledig":["fjellheim","fjordglott","hogda","hylla","solhoy","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-16","fri":null,"baat":true,"ledig":["enern","fjellheim","fjordglott","furulund","hogda","hylla","solhoy","steinroys","toppas","utsikten","varden"]},{"d":"2027-06-17","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","hylla","knausen","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-06-18","fri":null,"baat":true,"ledig":["solhoy"]},{"d":"2027-06-19","fri":null,"baat":true,"ledig":[]},{"d":"2027-06-20","fri":null,"baat":true,"ledig":["fjellheim","nordnes","skrenten","utsikten","varden"]},{"d":"2027-06-21","fri":null,"baat":true,"ledig":["fjellheim","sletta","utsikten"]},{"d":"2027-06-22","fri":null,"baat":true,"ledig":["enern","fjordglott","sletta","steinroys","utsikten"]},{"d":"2027-06-23","fri":null,"baat":true,"ledig":["enern","fjordglott","hogda"]},{"d":"2027-06-24","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","makeskjaer","nordnes","skrenten","solhoy","steinroys","sydnes","varden","vesthytta"]},{"d":"2027-06-25","fri":null,"baat":true,"ledig":[]},{"d":"2027-06-26","fri":null,"baat":true,"ledig":[]},{"d":"2027-06-27","fri":null,"baat":true,"ledig":["dompa","fjellheim","hogda","knausen","skrenten","sydnes","toppas","vesthytta"]},{"d":"2027-06-28","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","furulund","hogda","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","sydnes","toppas","utsikten"]},{"d":"2027-06-29","fri":null,"baat":true,"ledig":[]},{"d":"2027-06-30","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-01","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-02","fri":null,"baat":true,"ledig":["vesthytta"]},{"d":"2027-07-03","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-04","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","knausen","makeskjaer","skrenten","sletta","steinroys","sydnes","toppas","varden","vesthytta"]},{"d":"2027-07-05","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-06","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-07","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-08","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-09","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-10","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-11","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hylla","knausen","sletta","vesthytta"]},{"d":"2027-07-12","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-13","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-14","fri":null,"baat":true,"ledig":["sydnes","toppas","varden"]},{"d":"2027-07-15","fri":null,"baat":true,"ledig":["furulund","makeskjaer"]},{"d":"2027-07-16","fri":null,"baat":true,"ledig":["hylla"]},{"d":"2027-07-17","fri":null,"baat":true,"ledig":["steinroys"]},{"d":"2027-07-18","fri":null,"baat":true,"ledig":["dompa","fjellheim","furulund","hylla","knausen","utsikten"]},{"d":"2027-07-19","fri":null,"baat":true,"ledig":["sletta","toppas"]},{"d":"2027-07-20","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-21","fri":null,"baat":true,"ledig":["furulund","makeskjaer"]},{"d":"2027-07-22","fri":null,"baat":true,"ledig":["steinroys","sydnes","utsikten","varden"]},{"d":"2027-07-23","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-24","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-25","fri":null,"baat":true,"ledig":["fjordglott","furulund","makeskjaer","nordnes","sletta","varden","vesthytta"]},{"d":"2027-07-26","fri":null,"baat":true,"ledig":["skrenten"]},{"d":"2027-07-27","fri":null,"baat":true,"ledig":["solhoy","utsikten"]},{"d":"2027-07-28","fri":null,"baat":true,"ledig":["fjellheim","fjordglott","sydnes"]},{"d":"2027-07-29","fri":null,"baat":true,"ledig":["dompa","enern","fjordglott","hylla","toppas","varden"]},{"d":"2027-07-30","fri":null,"baat":true,"ledig":[]},{"d":"2027-07-31","fri":null,"baat":true,"ledig":["hogda","solhoy"]},{"d":"2027-08-01","fri":null,"baat":true,"ledig":["enern","furulund","hogda","hylla","skrenten","sletta","steinroys","sydnes","vesthytta"]},{"d":"2027-08-02","fri":null,"baat":true,"ledig":[]},{"d":"2027-08-03","fri":null,"baat":true,"ledig":["fjellheim","toppas"]},{"d":"2027-08-04","fri":null,"baat":true,"ledig":["fjordglott","furulund","hogda","hylla","sletta","toppas","varden"]},{"d":"2027-08-05","fri":null,"baat":true,"ledig":["dompa","enern","fjordglott","hylla","knausen","makeskjaer","nordnes","skrenten","solhoy","steinroys","sydnes","varden","vesthytta"]},{"d":"2027-08-06","fri":null,"baat":true,"ledig":["sletta"]},{"d":"2027-08-07","fri":null,"baat":true,"ledig":[]},{"d":"2027-08-08","fri":null,"baat":true,"ledig":["fjellheim","nordnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-09","fri":null,"baat":true,"ledig":["fjellheim","hogda","toppas","utsikten","varden"]},{"d":"2027-08-10","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hogda","nordnes","skrenten","solhoy","sydnes","toppas","utsikten","varden"]},{"d":"2027-08-11","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","nordnes","sydnes","toppas","utsikten","varden"]},{"d":"2027-08-12","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-13","fri":null,"baat":true,"ledig":["hogda","hylla","varden"]},{"d":"2027-08-14","fri":null,"baat":true,"ledig":[]},{"d":"2027-08-15","fri":null,"baat":true,"ledig":["enern","fjellheim","hogda","hylla","sletta","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-16","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","hogda","hylla","solhoy","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-17","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","hylla","nordnes","skrenten","sletta","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-18","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","hylla","knausen","nordnes","skrenten","sletta","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-19","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","makeskjaer","skrenten","sletta","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-20","fri":null,"baat":true,"ledig":["fjellheim","fjordglott","hogda","hylla","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-21","fri":null,"baat":true,"ledig":[]},{"d":"2027-08-22","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-23","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","makeskjaer","nordnes","skrenten","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-24","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-25","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-26","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-27","fri":null,"baat":true,"ledig":["enern","hogda","hylla","knausen","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-28","fri":null,"baat":true,"ledig":[]},{"d":"2027-08-29","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-30","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-08-31","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-01","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-02","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-03","fri":null,"baat":true,"ledig":["hylla","nordnes","skrenten","toppas","utsikten"]},{"d":"2027-09-04","fri":null,"baat":true,"ledig":[]},{"d":"2027-09-05","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-06","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-07","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-08","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-09","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-10","fri":null,"baat":true,"ledig":["varden"]},{"d":"2027-09-11","fri":null,"baat":true,"ledig":[]},{"d":"2027-09-12","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","vesthytta"]},{"d":"2027-09-13","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-14","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-15","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-16","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-17","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hogda","hylla","skrenten","sletta","solhoy","steinroys","sydnes","toppas","varden","vesthytta"]},{"d":"2027-09-18","fri":null,"baat":true,"ledig":["fjordglott","hogda","hylla","skrenten","sletta","solhoy","toppas","varden"]},{"d":"2027-09-19","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-20","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-21","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-22","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-23","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-24","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","hogda","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden"]},{"d":"2027-09-25","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","hogda","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden"]},{"d":"2027-09-26","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-27","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-28","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-29","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-09-30","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-01","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-02","fri":null,"baat":true,"ledig":["dompa","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-03","fri":null,"baat":true,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-04","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-05","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-06","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-07","fri":null,"baat":false,"ledig":["dompa","enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-08","fri":null,"baat":true,"ledig":["enern","fjellheim","fjordglott","furulund","hogda","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-09","fri":null,"baat":true,"ledig":["enern","fjellheim","fjordglott","furulund","hylla","knausen","makeskjaer","nordnes","skrenten","sletta","solhoy","steinroys","sydnes","toppas","utsikten","varden","vesthytta"]},{"d":"2027-10-10","fri":null,"baat":true,"ledig":[]}]};
 
-  async function utledNokkel(bruker, passord) {
-    const p = await hentPakke();
-    const hemmelig = new TextEncoder().encode(bruker.trim().toLowerCase().normalize('NFC') + '\n' + passord.normalize('NFC'));
-    const materiale = await crypto.subtle.importKey('raw', hemmelig, 'PBKDF2', false, ['deriveBits']);
-    return new Uint8Array(await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', hash: 'SHA-256', salt: b64(p.salt), iterations: p.iter }, materiale, 256));
-  }
+const UKEDAG = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør'];
+const MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+const MND_KORT = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+const MAKS_NETTER = 7;
 
-  async function dekrypter(raa) {
-    const p = await hentPakke();
-    const nokkel = await crypto.subtle.importKey('raw', raa, 'AES-GCM', false, ['decrypt']);
-    const klartekst = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(p.iv) }, nokkel, b64(p.ct));
-    return new TextDecoder().decode(klartekst);
-  }
+const D = DATA.dager.map(x => {
+  const t = new Date(x.d + 'T00:00:00Z');
+  return { ...x, ud: t.getUTCDay(), dag: t.getUTCDate(), mnd: t.getUTCMonth(), aar: t.getUTCFullYear() };
+});
+const HYTTER = DATA.hytter;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const datoTekst = i => `${UKEDAG[D[i].ud]} ${D[i].dag}. ${MND_KORT[D[i].mnd]}`;
+const netterTekst = n => n === 1 ? '1 natt' : `${n} netter`;
+const mndNokkel = i => `${D[i].aar}-${D[i].mnd}`;
+const bookingUrl = (slug, a, b) =>
+  `${DATA.nettsted}/hytte/${slug}?startDate=${D[a].d}&endDate=${D[b].d}`;
+const baatHtml = i => D[i].baat
+  ? '<b class="boat on">Båt</b>'
+  : '<span class="boat off"><span class="lang">ingen båt</span><span class="kort" aria-hidden="true">–</span></span>';
 
-  function vis(html) {
-    document.open();
-    document.write(html);
-    document.close();
-  }
-
-  const skjema = document.getElementById('skjema');
-  const melding = document.getElementById('melding');
-  const knapp = document.getElementById('knapp');
-
-  skjema.addEventListener('submit', async ev => {
-    ev.preventDefault();
-    melding.textContent = '';
-    knapp.disabled = true;
-    try {
-      const raa = await utledNokkel(document.getElementById('bruker').value, document.getElementById('passord').value);
-      let html;
-      try {
-        html = await dekrypter(raa);
-      } catch {
-        melding.textContent = 'Feil brukernavn eller passord.';
-        skjema.classList.remove('feil'); void skjema.offsetWidth; skjema.classList.add('feil');
-        document.getElementById('passord').select();
-        return;
-      }
-      try { localStorage.setItem(LAGRET, tilB64(raa)); } catch {}
-      vis(html);
-    } catch {
-      melding.textContent = 'Fikk ikke hentet innholdet. Prøv igjen.';
-    } finally {
-      knapp.disabled = false;
+/* ---------- ledige perioder: sammenhengende ledige netter per hytte ---------- */
+const PERIODER = [];
+HYTTER.forEach((h, c) => {
+  let s = -1;
+  for (let i = 0; i < D.length; i++) {
+    const ledig = i < D.length - 1 && Array.isArray(D[i].ledig) && D[i].ledig.includes(h.slug);
+    if (ledig && s < 0) s = i;
+    if (!ledig && s >= 0) {
+      const n = i - s;
+      let helg = false;
+      for (let j = s; j < i; j++) if (D[j].ud === 5 || D[j].ud === 6) helg = true;
+      PERIODER.push({ c, h, s, n, helg, k: n >= 5 ? 4 : n >= 3 ? 3 : n });
+      s = -1;
     }
+  }
+});
+PERIODER.sort((a, b) => a.s - b.s || a.c - b.c);
+
+const UKJENT = [];
+for (let i = 0, s = -1; i < D.length; i++) {
+  const u = i < D.length - 1 && D[i].ledig === null;
+  if (u && s < 0) s = i;
+  if (!u && s >= 0) { UKJENT.push({ s, n: i - s }); s = -1; }
+}
+
+const filter = { netter: 1, senger: 0, helg: false };
+const passer = p => p.n >= filter.netter && (p.h.senger ?? 0) >= filter.senger && (!filter.helg || p.helg);
+
+/* ---------- kalender ---------- */
+const kalender = $('kalender');
+const rader = [];
+const mndSeksjoner = new Map();
+
+function byggKalender() {
+  document.documentElement.style.setProperty('--n', HYTTER.length);
+  const head = el('div', 'head');
+  head.append(el('div', 'corner', '<span>Dag</span><span>Dato</span><span>Rutebåt</span><span>Fridag</span>'));
+  HYTTER.forEach(h => {
+    const a = el('a', 'cab', `<b>${esc(h.navn)}</b><small>${h.senger ? h.senger + ' senger' : ''}</small>`);
+    a.href = `${DATA.nettsted}/hytte/${h.slug}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = `Åpne ${h.navn} på lagoya.no`;
+    head.append(a);
+  });
+  kalender.append(head);
+
+  let seksjon = null;
+  D.forEach((d, i) => {
+    const nokkel = mndNokkel(i);
+    if (!mndSeksjoner.has(nokkel)) {
+      seksjon = el('section');
+      const m = el('div', 'month', `<div><b>${MND[d.mnd]} ${d.aar}</b><span></span></div>`);
+      seksjon.append(m);
+      kalender.append(seksjon);
+      mndSeksjoner.set(nokkel, { seksjon, teller: m.querySelector('span'), mnd: d.mnd, aar: d.aar });
+    }
+    const helg = d.ud === 0 || d.ud === 6;
+    const rad = el('div', 'day' + (d.fri ? ' ho' : helg ? ' we' : ''));
+    rad.append(el('div', 'info',
+      `<span class="wd">${UKEDAG[d.ud]}</span><span class="dt">${d.dag}.<span class="mm"> ${MND_KORT[d.mnd]}</span></span>` +
+      baatHtml(i) +
+      (d.fri ? `<span class="hol" title="${esc(d.fri)}">${esc(d.fri)}</span>` : '<span></span>')));
+    const celler = el('div', 'cells');
+    celler.style.width = `calc(var(--CW) * ${HYTTER.length})`;
+    rad.append(celler);
+    seksjon.append(rad);
+    rader.push(rad);
   });
 
-  (async () => {
-    let lagret = null;
-    try { lagret = localStorage.getItem(LAGRET); } catch {}
-    if (lagret) {
-      try { vis(await dekrypter(b64(lagret))); return; }
-      catch { try { localStorage.removeItem(LAGRET); } catch {} }
+  const lag = el('div', 'bars');
+  lag.id = 'felt';
+  kalender.append(lag);
+
+  UKJENT.forEach(u => { u.el = el('div', 'unk'); lag.append(u.el); });
+  PERIODER.forEach(p => {
+    const b = el('button', `bar k${p.k}`, netterTekst(p.n));
+    const tekst = `${p.h.navn}: ledig ${datoTekst(p.s)} – ${datoTekst(p.s + p.n)} (${netterTekst(p.n)})`;
+    b.title = tekst;
+    b.setAttribute('aria-label', tekst + '. Velg datoer og book.');
+    b.addEventListener('click', ev => {
+      const r = b.getBoundingClientRect();
+      const natt = p.s + Math.min(p.n - 1, Math.max(0, Math.floor((ev.clientY - r.top) / (r.height / p.n))));
+      aapnePop(p, ev.detail === 0 ? p.s : natt, b, ev);
+    });
+    p.el = b;
+    lag.append(b);
+  });
+}
+
+function plasser() {
+  if (!rader.length) return;
+  const H = rader[0].offsetHeight;
+  const CW = rader[0].lastElementChild.getBoundingClientRect().width / HYTTER.length;
+  if (!CW) return; // kalenderen er skjult
+  const inn = CW < 30 ? 1.5 : 5;
+  const y = i => rader[i].offsetTop + H / 2;
+  PERIODER.forEach(p => {
+    const topp = y(p.s) + 1;
+    Object.assign(p.el.style, {
+      top: topp + 'px', height: (y(p.s + p.n) - 1 - topp) + 'px',
+      left: (p.c * CW + inn) + 'px', width: (CW - 2 * inn + 1) + 'px',
+    });
+    p.el.classList.toggle('ned', rader[p.s + 1].offsetTop - rader[p.s].offsetTop > H + 2);
+  });
+  UKJENT.forEach(u => {
+    const topp = y(u.s);
+    Object.assign(u.el.style, { top: topp + 'px', height: (y(u.s + u.n) - topp) + 'px', width: (HYTTER.length * CW) + 'px' });
+  });
+}
+
+/* ---------- liste ---------- */
+function byggListe(synlige) {
+  const liste = $('liste');
+  if (!synlige.length) {
+    liste.innerHTML = '<p style="padding:14px;margin:0;color:var(--text-2)">Ingen ledige perioder passer filteret.</p>';
+    return;
+  }
+  // Hver rad har både kolonner for bred skjerm (.d) og en stablet utgave for telefon (.m).
+  let html = '<div class="lh"><span>Ankomst</span><span>Avreise</span><span class="num">Netter</span><span>Hytte</span>' +
+    '<span class="num">Senger</span><span>Helg</span><span>Båt ankomst</span><span>Båt avreise</span><span></span></div>';
+  let forrige = '';
+  synlige.forEach(p => {
+    const slutt = p.s + p.n;
+    if (mndNokkel(p.s) !== forrige) {
+      forrige = mndNokkel(p.s);
+      html += `<div class="lm">${MND[D[p.s].mnd]} ${D[p.s].aar}</div>`;
     }
-    document.body.classList.remove('venter');
-    document.getElementById('bruker').focus();
-  })();
-})();
+    const knapp = p.n <= MAKS_NETTER
+      ? `<a class="go" target="_blank" rel="noopener" href="${bookingUrl(p.h.slug, p.s, slutt)}">Book ↗</a>`
+      : `<button class="go alt" data-p="${PERIODER.indexOf(p)}">Velg datoer</button>`;
+    const fri = D[p.s].fri ? ` · ${esc(D[p.s].fri)}` : '';
+    const helg = p.helg ? '<span class="tag">helg</span>' : '';
+    html += '<div class="lr">' +
+      `<span class="d">${datoTekst(p.s)}${fri}</span><span class="d">${datoTekst(slutt)}</span>` +
+      `<span class="d num">${p.n}</span><span class="d"><b>${esc(p.h.navn)}</b></span>` +
+      `<span class="d num">${p.h.senger ?? ''}</span><span class="d">${helg}</span>` +
+      `<span class="d">${baatHtml(p.s)}</span><span class="d">${baatHtml(slutt)}</span>` +
+      `<span class="m"><b>${datoTekst(p.s)} → ${datoTekst(slutt)}</b>${fri}</span>` +
+      `<span class="m m-hytte"><b>${esc(p.h.navn)}</b> · ${p.h.senger ? p.h.senger + ' senger · ' : ''}${netterTekst(p.n)} ${helg}</span>` +
+      `<span class="m m-baat">${baatHtml(p.s)} ankomst &nbsp;·&nbsp; ${baatHtml(slutt)} avreise</span>` +
+      `<span class="l-go">${knapp}</span></div>`;
+  });
+  liste.innerHTML = html;
+  liste.querySelectorAll('button[data-p]').forEach(b =>
+    b.addEventListener('click', ev => { const p = PERIODER[+b.dataset.p]; aapnePop(p, p.s, b, ev); }));
+}
+
+/* ---------- filter, tellere og sammendrag ---------- */
+function oppdater() {
+  lukkPop();
+  const synlige = PERIODER.filter(passer);
+  PERIODER.forEach(p => p.el.classList.toggle('dim', !passer(p)));
+
+  const perMnd = new Map();
+  synlige.forEach(p => {
+    for (let j = p.s; j < p.s + p.n; j++) perMnd.set(mndNokkel(j), (perMnd.get(mndNokkel(j)) || 0) + 1);
+  });
+  const chips = $('maaneder');
+  chips.innerHTML = '';
+  mndSeksjoner.forEach((m, nokkel) => {
+    const n = perMnd.get(nokkel) || 0;
+    m.teller.textContent = n ? `${n} ledige hyttenetter` : 'ingen ledige netter';
+    const c = el('button', 'chip' + (n ? '' : ' null'), `${MND[m.mnd]}<b>${n}</b>`);
+    c.title = `Hopp til ${MND[m.mnd]} ${m.aar}`;
+    c.addEventListener('click', () => {
+      settVisning('kalender');
+      m.seksjon.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    chips.append(c);
+  });
+
+  const netter = synlige.reduce((s, p) => s + p.n, 0);
+  const hentet = new Date(DATA.hentet);
+  const alderTimer = (Date.now() - hentet) / 36e5;
+  const hentetTekst = `${hentet.getDate()}. ${MND_KORT[hentet.getMonth()]} ${hentet.getFullYear()} kl. ` +
+    `${String(hentet.getHours()).padStart(2, '0')}.${String(hentet.getMinutes()).padStart(2, '0')}`;
+  const ukjente = UKJENT.reduce((s, u) => s + u.n, 0);
+  $('sammendrag').innerHTML =
+    `<b>${synlige.length}</b> ledige perioder · <b>${netter}</b> hyttenetter · ` +
+    `${datoTekst(0)} – ${datoTekst(D.length - 1)} ${D[D.length - 1].aar} · hentet ${hentetTekst}` +
+    (alderTimer > 30 ? `<span class="warn">tallene er ${alderTimer < 48 ? Math.round(alderTimer) + ' timer' : Math.round(alderTimer / 24) + ' dager'} gamle</span>` : '') +
+    (ukjente ? `<span class="warn">${ukjente} netter ble ikke hentet</span>` : '');
+  $('forklaring-ukjent').hidden = !ukjente;
+
+  const tomt = $('tomt');
+  tomt.hidden = synlige.length > 0;
+  tomt.textContent = PERIODER.length
+    ? 'Ingen ledige perioder passer filteret.'
+    : 'Ingen ledige netter i perioden – alt er booket eller ikke åpnet for booking.';
+
+  byggListe(synlige);
+}
+
+function settVisning(v) {
+  $('kalender').hidden = v !== 'kalender';
+  $('liste').hidden = v !== 'liste';
+  $('visning').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  lukkPop();
+  if (v === 'kalender') plasser();
+}
+
+/* ---------- velg datoer og gå til booking ---------- */
+const pop = $('pop');
+let aapenFor = null;
+
+function lukkPop() {
+  pop.hidden = true;
+  if (aapenFor) aapenFor.classList.remove('open');
+  aapenFor = null;
+}
+
+function aapnePop(p, natt, anker, ev) {
+  lukkPop();
+  aapenFor = anker;
+  anker.classList.add('open');
+  const sluttP = p.s + p.n;
+  let a = p.n <= MAKS_NETTER ? p.s : natt;
+  let b = Math.min(sluttP, a + MAKS_NETTER);
+
+  pop.innerHTML =
+    `<button class="x" aria-label="Lukk">×</button>` +
+    `<h2>${esc(p.h.navn)}</h2>` +
+    `<p>${p.h.senger ? p.h.senger + ' sengeplasser · ' : ''}ledig ${datoTekst(p.s)} – ${datoTekst(sluttP)} (${netterTekst(p.n)})</p>` +
+    `<div class="row"><label>Ankomst<select id="pop-a"></select></label><label>Avreise<select id="pop-b"></select></label></div>` +
+    `<ul id="pop-info"></ul>` +
+    `<a class="go" id="pop-go" target="_blank" rel="noopener"></a>` +
+    `<p class="note">Maks ${MAKS_NETTER} døgn per bestilling. Innsjekk kl. 13, utsjekk kl. 11.</p>`;
+  const selA = $('pop-a'), selB = $('pop-b');
+  const valg = i => `<option value="${i}">${datoTekst(i)}${D[i].fri ? ' · ' + esc(D[i].fri) : ''}</option>`;
+
+  const tegn = () => {
+    selA.innerHTML = '';
+    for (let i = p.s; i < sluttP; i++) selA.insertAdjacentHTML('beforeend', valg(i));
+    selA.value = a;
+    const maks = Math.min(sluttP, a + MAKS_NETTER);
+    if (b <= a || b > maks) b = maks;
+    selB.innerHTML = '';
+    for (let i = a + 1; i <= maks; i++) selB.insertAdjacentHTML('beforeend', valg(i));
+    selB.value = b;
+    const linje = (navn, i) => `<li>${baatHtml(i)}<span>${navn} ${datoTekst(i)}</span></li>`;
+    $('pop-info').innerHTML = linje('ankomst', a) + linje('avreise', b);
+    const go = $('pop-go');
+    go.href = bookingUrl(p.h.slug, a, b);
+    go.textContent = `Book ${netterTekst(b - a)} på lagoya.no ↗`;
+  };
+  selA.addEventListener('change', () => { a = +selA.value; tegn(); });
+  selB.addEventListener('change', () => { b = +selB.value; tegn(); });
+  pop.querySelector('.x').addEventListener('click', lukkPop);
+  tegn();
+
+  pop.hidden = false;
+  const r = anker.getBoundingClientRect();
+  const px = ev && ev.detail !== 0 ? ev.clientX : r.right;
+  const py = ev && ev.detail !== 0 ? ev.clientY : r.top;
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  const venstre = px + 14 + w > innerWidth - 8 ? Math.max(8, px - 14 - w) : px + 14;
+  const topp = Math.max(8, Math.min(py - 20, innerHeight - h - 8));
+  pop.style.left = (venstre + scrollX) + 'px';
+  pop.style.top = (topp + scrollY) + 'px';
+  selA.focus({ preventScroll: true });
+}
+
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') lukkPop(); });
+document.addEventListener('pointerdown', ev => {
+  if (!pop.hidden && !pop.contains(ev.target) && !(aapenFor && aapenFor.contains(ev.target))) lukkPop();
+});
+
+/* ---------- start ---------- */
+byggKalender();
+$('f-netter').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  filter.netter = +b.dataset.v;
+  $('f-netter').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  oppdater();
+}));
+$('f-senger').addEventListener('change', ev => { filter.senger = +ev.target.value; oppdater(); });
+$('f-helg').addEventListener('change', ev => { filter.helg = ev.target.checked; oppdater(); });
+$('visning').querySelectorAll('button').forEach(b => b.addEventListener('click', () => settVisning(b.dataset.v)));
+$('forklaring-knapp').addEventListener('click', ev => {
+  const vis = $('forklaring').classList.toggle('vis');
+  ev.currentTarget.setAttribute('aria-expanded', vis);
+});
+oppdater();
+plasser();
+addEventListener('resize', plasser);
+addEventListener('load', plasser);
 </script>
 </body>
 </html>

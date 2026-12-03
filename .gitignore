@@ -1,4 +1,4 @@
-# Ukryptert innhold skal aldri inn i det offentlige repoet.
+# Lokale byggefiler.
 kalender.html
 data/
 __pycache__/

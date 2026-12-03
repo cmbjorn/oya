@@ -19,21 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Ett oppslag per natt med to sekunders pause. Den ukrypterte kalenderen
-      # blir liggende i en midlertidig mappe og legges aldri inn i repoet.
+      # Ett oppslag per natt med to sekunders pause.
       - name: Hent ledighet
         run: python3 verktoy/lagoya.py --mappe "$RUNNER_TEMP/ut" --pause 2 --ikke-apne --stille
 
-      - name: Krypter
-        env:
-          LAGOYA_BRUKER: ${{ secrets.LAGOYA_BRUKER }}
-          LAGOYA_PASSORD: ${{ secrets.LAGOYA_PASSORD }}
+      - name: Bygg side
         run: node verktoy/bygg_nettsted.mjs "$RUNNER_TEMP/ut/kalender.html"
 
       - name: Legg ut
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add kalender.enc.json
+          git add index.html
           git commit -m "Oppdater ledighet $(date -u +%F)"
           git push
