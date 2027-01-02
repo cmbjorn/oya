@@ -67,6 +67,8 @@ button, select { font: inherit; color: inherit; }
 /* ---------- topp ---------- */
 .top { position: sticky; left: 0; width: 100vw; max-width: 100%; padding: 20px 20px 12px; }
 h1 { margin: 0 0 2px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+.tittel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; }
+.tittel a { color: var(--accent); font-size: 13.5px; padding: 12px 0; margin: -10px 0; }
 .sub { margin: 0; color: var(--text-2); }
 .warn {
   display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
@@ -406,7 +408,7 @@ html.intro-pa .top, html.intro-pa main { opacity: 0; transform: scale(.975); }
 
 
 <header class="top">
-  <h1>Ledige hytter på Lågøya</h1>
+  <div class="tittel"><h1>Ledige hytter på Lågøya</h1><a href="https://cmbjorn.github.io/dnt-hyttefinner/">Hytter i hele Norge →</a></div>
   <p class="sub" id="sammendrag"></p>
 
   <div class="controls">
